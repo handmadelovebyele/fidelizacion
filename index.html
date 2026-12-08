@@ -206,14 +206,26 @@
             </div>
             <span id="aliados-chevron" class="text-slate-400 font-bold text-lg transition-transform">▾</span>
           </button>
-          <div id="lista-aliados-secundarios" class="hidden space-y-3 mt-3"></div>
+
+          <div id="panel-aliados-secundarios" class="hidden mt-3 space-y-3">
+            <div class="flex justify-end">
+              <button onclick="activarUbicacion()" id="btn-geo-sec"
+                class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                📍 Ordenar por cercanía
+              </button>
+            </div>
+            <div id="lista-aliados-secundarios" class="space-y-3"></div>
+          </div>
         </div>
 
         <!-- Listado General (cuando se entra sin ?comercio=...) -->
         <div id="wrap-todos-general" class="hidden">
-          <div class="flex items-center justify-between mb-2.5 px-1">
-            <h3 class="text-sm font-bold text-slate-800">Tus beneficios en comercios aliados</h3>
-            <span class="text-xs text-slate-500">En vivo</span>
+          <div class="flex items-center justify-between mb-2.5 px-1 gap-2">
+            <h3 class="text-sm font-bold text-slate-800">Comercios aliados</h3>
+            <button onclick="activarUbicacion()" id="btn-geo-gen"
+              class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+              📍 Cerca de mí
+            </button>
           </div>
           <div id="lista-saldos-general" class="space-y-3"></div>
         </div>
@@ -371,16 +383,17 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbz2svYe--oFebzsrtKQZSg6jnyN7XVWe-yv0nQ2XoC1ypS-5XzUdcOq5gtGl25khtm5/exec";
 
     // Estado en memoria
-    let comercioContexto = null; // Comercio protagonista leído de ?comercio=COM01
+    let comercioContexto = null;
     let clienteActual = null;
     let comercioActual = null;
     let pinActual = null;
     let clienteEscaneado = null;
     let html5QrCode = null;
     let scannerActivo = false;
+    let ubicacionUsuario = null; // { lat, lng }
 
     // ==========================================
-    // UTILIDADES GENERALES
+    // UTILIDADES GENERALES Y GEOLOCALIZACIÓN
     // ==========================================
     async function llamarAPI(payload) {
       const resp = await fetch(API_URL, {
@@ -420,6 +433,45 @@
       return valor + " pts";
     }
 
+    // Fórmula de Haversine para distancia en km
+    function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatearDistancia(km) {
+      if (km < 1) return `A ${Math.round(km * 1000)} m de ti`;
+      return `A ${km.toFixed(1)} km de ti`;
+    }
+
+    function activarUbicacion() {
+      if (!navigator.geolocation) {
+        mostrarToast("Tu navegador no soporta geolocalización.", "error");
+        return;
+      }
+      mostrarToast("Obteniendo tu ubicación...", "info");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          ubicacionUsuario = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          mostrarToast("Comercios ordenados por cercanía 📍");
+          if (clienteActual) renderPanelCliente(clienteActual);
+        },
+        () => {
+          mostrarToast("Permiso de ubicación denegado. Actívalo en tu navegador.", "error");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
     // ==========================================
     // PERSONALIZACIÓN DINÁMICA POR COMERCIO
     // ==========================================
@@ -429,7 +481,6 @@
         if (res.status === "ok" && res.comercio) {
           comercioContexto = res.comercio;
           aplicarBrandingVisual(res.comercio);
-          // Prellenar ID en el login de cajero
           document.getElementById("com-id-input").value = res.comercio.comercio_id;
         }
       } catch (err) {
@@ -441,7 +492,6 @@
       const color = com.color_hex || "#0F172A";
       document.title = com.nombre + " · Club de Beneficios";
 
-      // Header superior
       document.getElementById("app-header").style.backgroundColor = color;
       document.getElementById("brand-name").textContent = com.nombre;
       if (com.logo_url) {
@@ -451,7 +501,6 @@
         document.getElementById("brand-icon-fallback").classList.add("hidden");
       }
 
-      // Pantalla de registro/ingreso
       document.getElementById("auth-brand-banner").classList.remove("hidden");
       document.getElementById("auth-comercio-nombre").textContent = com.nombre;
       document.getElementById("auth-badge").textContent = "MODO " + com.modo_acumulacion;
@@ -465,7 +514,6 @@
       document.getElementById("btn-registro").style.backgroundColor = color;
       document.getElementById("btn-ingreso").style.backgroundColor = color;
 
-      // Tarjeta QR del cliente
       document.getElementById("cli-pass-card").style.backgroundColor = color;
       document.getElementById("pass-label").textContent = "Pase VIP · " + com.nombre;
       if (com.logo_url) {
@@ -518,9 +566,9 @@
     }
 
     function toggleAliados() {
-      const list = document.getElementById("lista-aliados-secundarios");
+      const panel = document.getElementById("panel-aliados-secundarios");
       const chev = document.getElementById("aliados-chevron");
-      const oculto = list.classList.toggle("hidden");
+      const oculto = panel.classList.toggle("hidden");
       chev.style.transform = oculto ? "rotate(0deg)" : "rotate(180deg)";
     }
 
@@ -606,6 +654,38 @@
              Compra y vuelve pronto para activar racha (${beneficioRacha}).
            </div>`;
 
+      // Bloque de ubicación + botón Google Maps
+      let ubicacionHTML = "";
+      const tieneCoords = s.latitud !== null && s.longitud !== null && !isNaN(s.latitud) && !isNaN(s.longitud);
+      const mapsUrl = tieneCoords
+        ? `https://www.google.com/maps/search/?api=1&query=${s.latitud},${s.longitud}`
+        : (s.direccion ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.direccion)}` : "");
+
+      if (mapsUrl || s.direccion || s._distKm !== null) {
+        const distBadge = (s._distKm !== null && s._distKm !== undefined)
+          ? `<span class="inline-flex items-center text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">📍 ${formatearDistancia(s._distKm)}</span>`
+          : "";
+        const dirTxt = s.direccion
+          ? `<span class="text-[11px] text-slate-500 truncate">${s.direccion}</span>`
+          : "";
+        const btnMaps = mapsUrl
+          ? `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+               class="shrink-0 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition">
+               Cómo llegar ↗
+             </a>`
+          : "";
+
+        ubicacionHTML = `
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
+              ${distBadge}
+              ${dirTxt}
+            </div>
+            ${btnMaps}
+          </div>
+        `;
+      }
+
       const logoBlock = s.logo_url
         ? `<img src="${s.logo_url}" alt="${s.comercio_nombre}" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />`
         : `<div class="w-3 h-10 rounded-full shrink-0" style="background:${s.color_hex || '#1E293B'}"></div>`;
@@ -640,8 +720,28 @@
 
         ${listoCanje ? `<div class="mt-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold text-center">🎉 ¡Premio disponible! Pide tu canje en caja</div>` : ""}
         ${rachaHTML}
+        ${ubicacionHTML}
       `;
       return card;
+    }
+
+    function enriquecerYOrdenarPorCercania(lista) {
+      const copia = lista.map(item => {
+        let distKm = null;
+        if (ubicacionUsuario && item.latitud !== null && item.longitud !== null && !isNaN(item.latitud) && !isNaN(item.longitud)) {
+          distKm = calcularDistanciaKm(ubicacionUsuario.lat, ubicacionUsuario.lng, item.latitud, item.longitud);
+        }
+        return { ...item, _distKm: distKm };
+      });
+      if (ubicacionUsuario) {
+        copia.sort((a, b) => {
+          if (a._distKm === null && b._distKm === null) return 0;
+          if (a._distKm === null) return 1;
+          if (b._distKm === null) return -1;
+          return a._distKm - b._distKm;
+        });
+      }
+      return copia;
     }
 
     function renderPanelCliente(data) {
@@ -665,12 +765,11 @@
         correctLevel: QRCode.CorrectLevel.M
       });
 
-      const saldos = data.saldos || [];
+      const saldos = enriquecerYOrdenarPorCercania(data.saldos || []);
       const wrapProt = document.getElementById("wrap-protagonista");
       const wrapSec = document.getElementById("wrap-aliados-secundarios");
       const wrapGen = document.getElementById("wrap-todos-general");
 
-      // MODO HÍBRIDO: Si hay un comercio protagonista en la URL
       if (comercioContexto) {
         const prot = saldos.find(s => s.comercio_id === comercioContexto.comercio_id);
         const otros = saldos.filter(s => s.comercio_id !== comercioContexto.comercio_id);
@@ -694,7 +793,6 @@
           wrapSec.classList.add("hidden");
         }
       } else {
-        // MODO GENERAL: Sin parámetro ?comercio=
         wrapProt.classList.add("hidden");
         wrapSec.classList.add("hidden");
         wrapGen.classList.remove("hidden");
@@ -985,25 +1083,21 @@
     window.addEventListener("DOMContentLoaded", async () => {
       const params = new URLSearchParams(window.location.search);
 
-      // 1. Prellenar código de referido si viene en URL (?ref=REF-XXXXXX)
       const refCode = params.get("ref");
       if (refCode) {
         document.getElementById("reg-referido").value = refCode.toUpperCase();
       }
 
-      // 2. Cargar personalización si viene ?comercio=COM01
       const comParam = params.get("comercio");
       if (comParam) {
         await cargarBrandingComercio(comParam.trim().toUpperCase());
       }
 
-      // 3. Restaurar sesión de cliente si existe
       const savedCli = localStorage.getItem("fid_cliente_id");
       if (savedCli) {
         refrescarCliente();
       }
 
-      // 4. Restaurar sesión de comercio si existe
       const savedCom = sessionStorage.getItem("fid_comercio");
       const savedPin = sessionStorage.getItem("fid_pin");
       if (savedCom && savedPin) {
