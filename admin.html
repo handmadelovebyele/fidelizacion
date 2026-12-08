@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F172A" />
   <title>Panel Dueño & Mini-CRM · Fidelización</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .font-card-MODERNA { font-family: "Plus Jakarta Sans", sans-serif; }
+    .font-card-ELEGANTE { font-family: "Playfair Display", Georgia, serif; }
+    .font-card-BOUTIQUE { font-family: "Cormorant Garamond", Georgia, serif; }
+    .font-card-URBANA { font-family: "Space Grotesk", sans-serif; }
+    .font-card-GEOMETRICA { font-family: "Montserrat", sans-serif; }
     .spinner {
       border: 3px solid rgba(255, 255, 255, 0.3);
       border-top-color: #ffffff;
@@ -145,9 +155,9 @@
       <!-- TAB 2: DISEÑO DE TARJETA & REGLAS          -->
       <!-- ========================================== -->
       <form id="panel-tab-config" onsubmit="guardarConfiguracionComercio(event)" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
-        <h2 class="text-lg font-bold text-slate-900">Diseño Visual y Reglas de tu Tarjeta</h2>
+        <h2 class="text-lg font-bold text-slate-900">Diseño Estético y Reglas de tu Tarjeta</h2>
 
-        <!-- Identidad Visual -->
+        <!-- Identidad Visual y Tipografía -->
         <div class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -165,22 +175,58 @@
             </div>
           </div>
 
+          <!-- Selector de Tipografía con Vista Previa -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipografía de la tarjeta</label>
+            <select id="cfg-tipografia" onchange="actualizarPreviewTipografia()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="MODERNA">Moderna Limpia (Plus Jakarta Sans)</option>
+              <option value="ELEGANTE">Editorial Elegante (Playfair Display)</option>
+              <option value="BOUTIQUE">Boutique Clásica (Cormorant Garamond)</option>
+              <option value="URBANA">Urbana Contemporánea (Space Grotesk)</option>
+              <option value="GEOMETRICA">Geométrica Fuerte (Montserrat)</option>
+            </select>
+            <div id="preview-tipografia" class="mt-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 flex items-center justify-between">
+              <span>Vista previa: <strong id="preview-typo-nombre">Tu Marca VIP</strong></span>
+              <span class="text-xs opacity-70">1/6 Sellos</span>
+            </div>
+          </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Eslogan / Promesa en pantalla de registro</label>
             <input type="text" id="cfg-eslogan" placeholder="Ej. Cada visita suma para tu premio gratis"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-bold text-slate-700">Logo circular del pase</label>
-              <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 transition">
-                📁 Subir logo (auto-comprime)
-                <input type="file" accept="image/*" onchange="procesarLogoArchivo(event)" class="hidden" />
-              </label>
+          <!-- Logo circular + Imagen de fondo de la tarjeta -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700">Logo circular</label>
+                <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 transition">
+                  📁 Subir
+                  <input type="file" accept="image/*" onchange="procesarLogoArchivo(event)" class="hidden" />
+                </label>
+              </div>
+              <input type="text" id="cfg-logo" placeholder="https://... o sube arriba"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
             </div>
-            <input type="text" id="cfg-logo" placeholder="https://... o sube una imagen arriba"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700">Imagen de fondo (estilo Kraken)</label>
+                <div class="flex items-center gap-1">
+                  <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 transition">
+                    🖼 Subir
+                    <input type="file" accept="image/*" onchange="procesarFondoArchivo(event)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="document.getElementById('cfg-fondo').value=''; mostrarToast('Fondo quitado');"
+                    title="Quitar fondo" class="px-2 py-1 text-xs text-rose-600 hover:bg-rose-50 rounded-lg font-bold">✕</button>
+                </div>
+              </div>
+              <input type="text" id="cfg-fondo" placeholder="Opcional: foto o textura de fondo"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            </div>
           </div>
         </div>
 
@@ -205,9 +251,9 @@
             <input type="hidden" id="cfg-modo" value="SELLOS" />
           </div>
 
-          <!-- BLOQUE DINÁMICO 1: SELLOS (ESTILO KRAKEN) -->
+          <!-- BLOQUE DINÁMICO 1: SELLOS -->
           <div id="bloque-modo-SELLOS" class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-3">
-            <p class="text-xs font-bold text-indigo-900">Tarjeta de Sellos (Cuadrícula de íconos iluminados/apagados)</p>
+            <p class="text-xs font-bold text-indigo-900">Tarjeta de Sellos (Cuadrícula simétrica de íconos iluminados/apagados)</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Sellos por visita/compra *</label>
@@ -222,7 +268,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Premio al completar los sellos *</label>
-              <input type="text" id="sellos-premio" placeholder="Ej. 1 Café gratis o Lavado de cortesía"
+              <input type="text" id="sellos-premio" placeholder="Ej. Pulsera Roja Gratis o Café gratis"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
             </div>
 
@@ -236,19 +282,19 @@
                 </label>
               </div>
               <div class="flex gap-2 items-center">
-                <input type="text" id="cfg-sello-icono" placeholder="☕ o 🐾 o 🐙 o URL"
+                <input type="text" id="cfg-sello-icono" placeholder="♥ o ☕ o 🐾 o 🐙"
                   class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
                 <div class="flex gap-1">
+                  <button type="button" onclick="document.getElementById('cfg-sello-icono').value='♥'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">♥</button>
                   <button type="button" onclick="document.getElementById('cfg-sello-icono').value='☕'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">☕</button>
                   <button type="button" onclick="document.getElementById('cfg-sello-icono').value='🐾'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">🐾</button>
-                  <button type="button" onclick="document.getElementById('cfg-sello-icono').value='🐙'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">🐙</button>
                   <button type="button" onclick="document.getElementById('cfg-sello-icono').value='★'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">★</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- BLOQUE DINÁMICO 2: PUNTOS (ESTILO PROT INN / AMOR ANIMAL) -->
+          <!-- BLOQUE DINÁMICO 2: PUNTOS -->
           <div id="bloque-modo-PUNTOS" class="hidden bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-3">
             <p class="text-xs font-bold text-amber-950">Tarjeta de Puntos ($1 gastado = X puntos)</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -269,7 +315,6 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
             </div>
 
-            <!-- Estilo visual del pase en modo puntos -->
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Estilo visual de la tarjeta</label>
               <select id="cfg-estilo-puntos" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
@@ -278,7 +323,6 @@
               </select>
             </div>
 
-            <!-- Editor de hasta 4 Hitos / Recompensas con foto -->
             <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-2.5">
               <div class="flex items-center justify-between">
                 <p class="text-xs font-bold text-slate-800">Recompensas / Hitos visuales (opcional, hasta 4)</p>
@@ -403,6 +447,14 @@
       }
     }
 
+    function actualizarPreviewTipografia() {
+      const typo = document.getElementById("cfg-tipografia").value || "MODERNA";
+      const nombre = document.getElementById("cfg-nombre").value.trim() || "Tu Marca VIP";
+      const box = document.getElementById("preview-tipografia");
+      box.className = `mt-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 flex items-center justify-between font-card-${typo}`;
+      document.getElementById("preview-typo-nombre").textContent = nombre;
+    }
+
     function seleccionarModo(modo) {
       const modos = ["SELLOS", "PUNTOS", "CASHBACK"];
       document.getElementById("cfg-modo").value = modo;
@@ -425,7 +477,6 @@
       else lblDesc.textContent = "% Descuento por racha (0 = Sellos dobles x2)";
     }
 
-    // Editor dinámico de hitos (recompensas escalonadas con foto)
     function agregarFilaHito(hito = { pts: "", nombre: "", img: "" }) {
       const cont = document.getElementById("lista-hitos-editor");
       if (cont.children.length >= 4) {
@@ -447,7 +498,7 @@
       row.querySelector(".hito-file").addEventListener("change", (ev) => {
         const file = ev.target.files[0];
         if (!file) return;
-        comprimirImagenDataURL(file, 140, 0.72, (dataUrl) => {
+        comprimirImagenDataURL(file, 140, 0.72, "image/png", (dataUrl) => {
           row.querySelector(".hito-img").value = dataUrl;
           ev.target.parentElement.childNodes[0].textContent = "✓ Foto ";
           mostrarToast("Foto de recompensa comprimida");
@@ -469,7 +520,7 @@
       return hitos.sort((a, b) => a.pts - b.pts);
     }
 
-    function comprimirImagenDataURL(file, maxDim, calidad, callback) {
+    function comprimirImagenDataURL(file, maxDim, calidad, mime, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -483,7 +534,7 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/png", calidad));
+          callback(canvas.toDataURL(mime, calidad));
         };
         img.src = e.target.result;
       };
@@ -493,16 +544,25 @@
     function procesarLogoArchivo(event) {
       const file = event.target.files[0];
       if (!file) return;
-      comprimirImagenDataURL(file, 200, 0.75, (dataUrl) => {
+      comprimirImagenDataURL(file, 200, 0.78, "image/jpeg", (dataUrl) => {
         document.getElementById("cfg-logo").value = dataUrl;
         mostrarToast("Logo comprimido listo para guardar");
+      });
+    }
+
+    function procesarFondoArchivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      comprimirImagenDataURL(file, 540, 0.68, "image/jpeg", (dataUrl) => {
+        document.getElementById("cfg-fondo").value = dataUrl;
+        mostrarToast("Imagen de fondo comprimida lista");
       });
     }
 
     function procesarIconoSello(event) {
       const file = event.target.files[0];
       if (!file) return;
-      comprimirImagenDataURL(file, 96, 0.75, (dataUrl) => {
+      comprimirImagenDataURL(file, 96, 0.75, "image/png", (dataUrl) => {
         document.getElementById("cfg-sello-icono").value = dataUrl;
         mostrarToast("Ícono de sello comprimido");
       });
@@ -570,8 +630,12 @@
       document.getElementById("cfg-nombre").value = com.nombre || "";
       document.getElementById("cfg-color").value = com.color_hex || "#1E293B";
       document.getElementById("cfg-color-picker").value = /^#[0-9A-Fa-f]{6}$/.test(com.color_hex) ? com.color_hex : "#1E293B";
+      document.getElementById("cfg-tipografia").value = com.tipografia || "MODERNA";
+      actualizarPreviewTipografia();
+
       document.getElementById("cfg-eslogan").value = com.eslogan || "";
       document.getElementById("cfg-logo").value = com.logo_url || "";
+      document.getElementById("cfg-fondo").value = com.fondo_url || "";
 
       const modo = ["SELLOS", "PUNTOS", "CASHBACK"].includes(com.modo_acumulacion) ? com.modo_acumulacion : "SELLOS";
       seleccionarModo(modo);
@@ -699,8 +763,10 @@
           pin_admin: adminPin,
           nombre: document.getElementById("cfg-nombre").value.trim(),
           color_hex: document.getElementById("cfg-color").value.trim().toUpperCase(),
+          tipografia: document.getElementById("cfg-tipografia").value,
           eslogan: document.getElementById("cfg-eslogan").value.trim(),
           logo_url: document.getElementById("cfg-logo").value.trim(),
+          fondo_url: document.getElementById("cfg-fondo").value.trim(),
           modo_acumulacion: datosModo.modo_acumulacion,
           regla_puntos: datosModo.regla_puntos,
           puntos_meta: datosModo.puntos_meta,

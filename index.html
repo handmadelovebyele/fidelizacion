@@ -8,15 +8,26 @@
   <meta name="theme-color" content="#0F172A" />
   <title>Club de Fidelización</title>
 
+  <!-- Google Fonts para personalizar la tarjeta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+    .font-card-MODERNA { font-family: "Plus Jakarta Sans", sans-serif; }
+    .font-card-ELEGANTE { font-family: "Playfair Display", Georgia, serif; }
+    .font-card-BOUTIQUE { font-family: "Cormorant Garamond", Georgia, serif; }
+    .font-card-URBANA { font-family: "Space Grotesk", sans-serif; }
+    .font-card-GEOMETRICA { font-family: "Montserrat", sans-serif; }
+
     #qr-code img, #qr-code canvas {
       margin: 0 auto;
       border-radius: 10px;
@@ -143,61 +154,65 @@
       <div id="cliente-panel" class="hidden space-y-4">
 
         <!-- ================================================ -->
-        <!-- PASE ESTILO APPLE WALLET (TARJETA PROTAGONISTA)   -->
+        <!-- PASE ESTILO APPLE WALLET PRO                     -->
         <!-- ================================================ -->
-        <div id="wallet-pass-container" class="rounded-3xl overflow-hidden shadow-xl border border-black/10 bg-slate-900 text-white transition-all duration-300">
+        <div id="wallet-pass-container" class="rounded-[28px] overflow-hidden shadow-2xl border border-black/15 bg-slate-900 text-white transition-all duration-300">
 
-          <!-- 1. Cabecera del Pase (Logo, Marca y Balance a la derecha) -->
-          <div id="wallet-header" class="px-5 pt-4 pb-3.5 flex items-center justify-between gap-3">
+          <!-- 1. Cabecera del Pase -->
+          <div id="wallet-header" class="px-5 pt-5 pb-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <img id="wallet-logo" src="" alt="Logo" class="hidden w-11 h-11 rounded-full object-cover bg-white p-0.5 shadow-sm shrink-0" />
-              <div id="wallet-logo-fallback" class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center font-extrabold text-base shrink-0">
+              <img id="wallet-logo" src="" alt="Logo" class="hidden w-12 h-12 rounded-full object-cover bg-white p-0.5 shadow-md shrink-0" />
+              <div id="wallet-logo-fallback" class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center font-extrabold text-base shrink-0">
                 ★
               </div>
               <div class="min-w-0">
-                <h2 id="wallet-brand-title" class="font-extrabold text-lg tracking-tight leading-tight truncate">Club Aliado</h2>
-                <p id="wallet-brand-sub" class="text-[10px] uppercase tracking-widest opacity-75 font-bold mt-0.5 truncate">MEMBER PASS</p>
+                <h2 id="wallet-brand-title" class="font-extrabold text-xl tracking-tight leading-tight truncate">Club Aliado</h2>
+                <p id="wallet-brand-sub" class="text-[10px] uppercase tracking-[0.2em] opacity-75 font-bold mt-0.5 truncate">MEMBER PASS</p>
               </div>
             </div>
 
             <div class="text-right shrink-0">
-              <p id="wallet-metric-label" class="text-[10px] uppercase tracking-wider opacity-75 font-bold">BALANCE</p>
+              <p id="wallet-metric-label" class="text-[10px] uppercase tracking-widest opacity-75 font-bold">BALANCE</p>
               <p id="wallet-metric-value" class="text-2xl font-extrabold leading-none mt-1">0</p>
             </div>
           </div>
 
-          <!-- 2. Zona Central Visual (Cuadrícula de Sellos / Hitos con Fotos / Cashback) -->
-          <div id="wallet-stage" class="px-5 py-5 bg-stone-100 text-slate-900 border-y border-black/10">
-            <!-- Se renderiza dinámicamente según el estilo del comercio -->
+          <!-- 2. Zona Central Visual (Con soporte para Imagen de Fondo tipo Kraken) -->
+          <div id="wallet-stage-wrapper" class="relative overflow-hidden border-y border-black/15 bg-stone-100 text-slate-900">
+            <img id="wallet-stage-bg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
+            <div id="wallet-stage-overlay" class="hidden absolute inset-0 bg-black/50 backdrop-blur-[1px]"></div>
+            <div id="wallet-stage" class="relative z-10 px-5 py-6">
+              <!-- Se renderiza dinámicamente -->
+            </div>
           </div>
 
-          <!-- 3. Datos del Titular + Próxima Recompensa + QR Integrado -->
+          <!-- 3. Pie del Pase: Titular + Cortesía + QR -->
           <div id="wallet-footer" class="px-5 pt-4 pb-5">
             <div class="grid grid-cols-2 gap-3 text-left">
               <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-wider opacity-70 font-bold">NOMBRE</p>
-                <p id="cli-nombre" class="text-base font-bold truncate mt-0.5">--</p>
+                <p class="text-[10px] uppercase tracking-widest opacity-70 font-bold">NOMBRE</p>
+                <p id="cli-nombre" class="text-lg font-bold truncate mt-0.5 leading-snug">--</p>
                 <p id="cli-id" class="text-[11px] font-mono opacity-65 mt-0.5">--</p>
               </div>
               <div class="text-right min-w-0">
-                <p id="wallet-next-label" class="text-[10px] uppercase tracking-wider opacity-70 font-bold">PARA CORTESÍA</p>
-                <p id="wallet-next-value" class="text-base font-extrabold truncate mt-0.5">--</p>
-                <p id="wallet-next-prize" class="text-[11px] opacity-75 truncate mt-0.5">--</p>
+                <p id="wallet-next-label" class="text-[10px] uppercase tracking-widest opacity-70 font-bold">PARA CORTESÍA</p>
+                <p id="wallet-next-value" class="text-lg font-extrabold truncate mt-0.5 leading-snug">--</p>
+                <p id="wallet-next-prize" class="text-xs opacity-80 truncate mt-0.5">--</p>
               </div>
             </div>
 
-            <!-- Avisos de Racha o Cumpleaños dentro del Pase -->
-            <div id="wallet-badges" class="mt-3 space-y-1.5"></div>
+            <!-- Badges de Racha o Cumpleaños -->
+            <div id="wallet-badges" class="mt-3.5 space-y-1.5"></div>
 
-            <!-- Código QR blanco tipo Apple Wallet -->
-            <div class="mt-4 bg-white rounded-2xl p-3.5 shadow-inner flex flex-col items-center">
+            <!-- QR blanco tipo Apple Wallet -->
+            <div class="mt-4 bg-white rounded-2xl p-4 shadow-inner flex flex-col items-center">
               <div id="qr-code"></div>
-              <p class="text-[11px] text-slate-500 mt-2 font-medium text-center">
+              <p class="text-[11px] text-slate-500 mt-2.5 font-medium text-center">
                 Muestra este QR en caja para sumar o canjear
               </p>
             </div>
 
-            <!-- Botones discretos de actualizar / salir / Maps -->
+            <!-- Acciones inferiores -->
             <div class="mt-3.5 flex items-center justify-between gap-2 text-xs">
               <div id="wallet-maps-slot" class="min-w-0"></div>
               <div class="flex items-center gap-1.5 shrink-0 ml-auto">
@@ -231,7 +246,7 @@
           </div>
         </div>
 
-        <!-- Sección Secundaria Colapsable: Otros Comercios Aliados (Modo Híbrido) -->
+        <!-- Sección Secundaria Colapsable: Otros Comercios Aliados -->
         <div id="wrap-aliados-secundarios" class="hidden">
           <button onclick="toggleAliados()" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between text-left shadow-sm hover:bg-slate-50 transition">
             <div>
@@ -252,7 +267,7 @@
           </div>
         </div>
 
-        <!-- Listado General (cuando se entra sin ?comercio=...) -->
+        <!-- Listado General (sin ?comercio=...) -->
         <div id="wrap-todos-general" class="hidden">
           <div class="flex items-center justify-between mb-2.5 px-1 gap-2">
             <h3 class="text-sm font-bold text-slate-800">Todas tus tarjetas de comercios aliados</h3>
@@ -467,6 +482,18 @@
       return lum > 0.72;
     }
 
+    // Cálculo inteligente de columnas para que la cuadrícula quede simétrica (ej. 6 -> 3x2, 8 -> 4x2, 9 -> 3x3, 10 -> 5x2)
+    function calcularColumnasSellos(total) {
+      if (total <= 4) return total;
+      if (total === 5) return 5;
+      if (total === 6) return 3;
+      if (total === 7 || total === 8) return 4;
+      if (total === 9) return 3;
+      if (total === 10) return 5;
+      if (total <= 12) return 4;
+      return 5;
+    }
+
     function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -654,20 +681,22 @@
     }
 
     // ========================================================
-    // RENDERIZADO ESTILO APPLE WALLET (3 ESTILOS VISUALES)
+    // RENDERIZADO ESTILO APPLE WALLET PRO
     // ========================================================
-    function construirStageVisualHTML(s, colorMarca) {
+    function construirStageVisualHTML(s, colorMarca, tieneFondo) {
       const modo = s.modo_acumulacion;
       const actuales = Number(s.puntos_actuales || 0);
       const meta = Number(s.puntos_meta || 1);
       const estilo = s.estilo_tarjeta || (modo === "SELLOS" ? "SELLOS_GRID" : modo === "PUNTOS" ? "HITOS_LINEA" : "CASHBACK_CARD");
       const hitos = Array.isArray(s.hitos_json) ? s.hitos_json : [];
+      const txtClase = tieneFondo ? "text-white drop-shadow" : "text-slate-700";
+      const txtTituloClase = tieneFondo ? "text-white drop-shadow" : "text-slate-900";
 
-      // 1. ESTILO KRAKEN: Cuadrícula de Sellos Encendidos / Apagados
+      // 1. ESTILO KRAKEN: Cuadrícula simétrica de Sellos Encendidos / Apagados
       if (modo === "SELLOS" || estilo === "SELLOS_GRID") {
         const totalSlots = Math.min(20, Math.max(1, Math.round(meta)));
         const llenos = Math.min(totalSlots, Math.max(0, Math.floor(actuales)));
-        const cols = totalSlots <= 5 ? totalSlots : (totalSlots <= 8 ? 4 : 5);
+        const cols = calcularColumnasSellos(totalSlots);
         const icono = s.sello_icono || "★";
         const esImagen = icono.startsWith("http") || icono.startsWith("data:image");
 
@@ -676,13 +705,13 @@
           const activo = i < llenos;
           if (esImagen) {
             itemsHTML += `
-              <div class="w-12 h-12 rounded-2xl flex items-center justify-center p-1.5 transition-all ${activo ? "scale-105 shadow-md bg-white ring-2" : "opacity-35 grayscale bg-slate-200"}"
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center p-2 transition-all ${activo ? "scale-105 shadow-lg bg-white ring-2" : (tieneFondo ? "bg-black/40 border border-white/25 opacity-60 grayscale" : "opacity-40 grayscale bg-slate-200/90 border border-slate-300")}"
                    style="${activo ? `border-color:${colorMarca}; --tw-ring-color:${colorMarca};` : ""}">
                 <img src="${icono}" alt="Sello" class="w-full h-full object-contain rounded-xl" />
               </div>`;
           } else {
             itemsHTML += `
-              <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-bold transition-all ${activo ? "text-white shadow-md scale-105" : "bg-slate-200/90 text-slate-400 border border-slate-300/80"}"
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold transition-all ${activo ? "text-white shadow-lg scale-105 ring-2 ring-white/40" : (tieneFondo ? "bg-black/35 text-white/40 border border-white/25" : "bg-slate-200/80 text-slate-400 border border-slate-300/80")}"
                    style="${activo ? `background-color:${colorMarca};` : ""}">
                 ${icono}
               </div>`;
@@ -691,15 +720,15 @@
 
         const faltan = Math.max(0, totalSlots - llenos);
         const pieTexto = faltan === 0
-          ? `🎉 ¡Tarjeta completa! Reclama tu ${s.premio_meta} en caja`
+          ? `🎉 ¡Tarjeta completa! Reclama tu <strong>${s.premio_meta}</strong> en caja`
           : `Te ${faltan === 1 ? "falta" : "faltan"} <strong>${faltan}</strong> ${faltan === 1 ? "sello" : "sellos"} para tu <strong>${s.premio_meta}</strong>`;
 
         return `
           <div class="flex flex-col items-center">
-            <div class="grid gap-2.5 justify-items-center" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+            <div class="grid gap-3.5 justify-items-center mx-auto" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
               ${itemsHTML}
             </div>
-            <p class="text-xs text-slate-700 mt-4 text-center">${pieTexto}</p>
+            <p class="text-xs ${txtClase} mt-5 text-center">${pieTexto}</p>
           </div>
         `;
       }
@@ -710,14 +739,14 @@
         const tarjetasHTML = hitos.slice(0, 3).map(h => {
           const alcanzado = actuales >= h.pts;
           const imgBlock = h.img
-            ? `<img src="${h.img}" alt="${h.nombre}" class="w-16 h-16 rounded-full object-cover mx-auto border-2 shadow-sm ${alcanzado ? "" : "opacity-75"}" style="border-color:${colorMarca};" />`
-            : `<div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-lg font-extrabold text-white shadow-sm" style="background:${colorMarca};">${h.pts}</div>`;
+            ? `<img src="${h.img}" alt="${h.nombre}" class="w-16 h-16 rounded-full object-cover mx-auto border-2 shadow-md ${alcanzado ? "" : "opacity-80"}" style="border-color:${tieneFondo ? "#FFFFFF" : colorMarca};" />`
+            : `<div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-lg font-extrabold text-white shadow-md" style="background:${colorMarca};">${h.pts}</div>`;
           return `
             <div class="text-center flex flex-col items-center">
-              <p class="text-xs font-extrabold text-slate-900 mb-1.5 truncate w-full">${h.nombre}</p>
-              <div class="w-6 h-0.5 mb-2 rounded-full" style="background:${colorMarca};"></div>
+              <p class="text-xs font-extrabold ${txtTituloClase} mb-1.5 truncate w-full">${h.nombre}</p>
+              <div class="w-6 h-0.5 mb-2 rounded-full" style="background:${tieneFondo ? "#FFFFFF" : colorMarca};"></div>
               ${imgBlock}
-              <p class="text-xs font-bold mt-2 ${alcanzado ? "text-emerald-700" : "text-slate-700"}">
+              <p class="text-xs font-bold mt-2 ${alcanzado ? (tieneFondo ? "text-emerald-300" : "text-emerald-700") : txtClase}">
                 ${alcanzado ? "✓ " : ""}${h.pts} pts
               </p>
             </div>
@@ -734,7 +763,7 @@
             <div class="grid gap-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
               ${tarjetasHTML}
             </div>
-            <p class="text-xs text-slate-700 mt-3.5 text-center">${faltanTxt}</p>
+            <p class="text-xs ${txtClase} mt-3.5 text-center">${faltanTxt}</p>
           </div>
         `;
       }
@@ -754,16 +783,16 @@
         const nodosHTML = listaHitos.map(h => {
           const cumplido = actuales >= h.pts;
           const visual = h.img
-            ? `<img src="${h.img}" alt="${h.nombre}" class="w-11 h-11 rounded-xl object-contain mx-auto mb-1.5 ${cumplido ? "" : "opacity-80"}" />`
-            : `<div class="w-10 h-10 rounded-xl mx-auto mb-1.5 flex items-center justify-center text-sm font-bold ${cumplido ? "text-white" : "bg-slate-200 text-slate-600"}" style="${cumplido ? `background:${colorMarca};` : ""}">🎁</div>`;
+            ? `<img src="${h.img}" alt="${h.nombre}" class="w-11 h-11 rounded-xl object-contain mx-auto mb-1.5 ${cumplido ? "" : "opacity-85"}" />`
+            : `<div class="w-10 h-10 rounded-xl mx-auto mb-1.5 flex items-center justify-center text-sm font-bold ${cumplido ? "text-white shadow" : (tieneFondo ? "bg-white/20 text-white" : "bg-slate-200 text-slate-600")}" style="${cumplido ? `background:${colorMarca};` : ""}">🎁</div>`;
 
           return `
             <div class="flex flex-col items-center text-center min-w-0 px-0.5">
               ${visual}
               <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm z-10"
                    style="background:${cumplido ? colorMarca : "#CBD5E1"};"></div>
-              <p class="text-[11px] font-bold text-slate-800 leading-tight mt-1.5 line-clamp-2">${h.nombre}</p>
-              <p class="text-[10px] font-semibold text-slate-500 mt-0.5">${h.pts} pts</p>
+              <p class="text-[11px] font-bold ${txtTituloClase} leading-tight mt-1.5 line-clamp-2">${h.nombre}</p>
+              <p class="text-[10px] font-semibold ${txtClase} opacity-85 mt-0.5">${h.pts} pts</p>
             </div>
           `;
         }).join("");
@@ -779,16 +808,16 @@
               <div class="grid gap-1" style="grid-template-columns: repeat(${listaHitos.length}, minmax(0, 1fr));">
                 ${nodosHTML}
               </div>
-              <div class="w-full h-1.5 bg-slate-300/80 rounded-full -mt-[42px] mb-[36px] overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-500" style="width:${pctLinea}%; background:${colorMarca};"></div>
+              <div class="w-full h-1.5 ${tieneFondo ? "bg-white/30" : "bg-slate-300/80"} rounded-full -mt-[42px] mb-[36px] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pctLinea}%; background:${tieneFondo ? "#FFFFFF" : colorMarca};"></div>
               </div>
             </div>
-            <p class="text-xs text-slate-700 mt-2 text-center">${mensajeFaltan}</p>
+            <p class="text-xs ${txtClase} mt-2 text-center">${mensajeFaltan}</p>
           </div>
         `;
       }
 
-      // 4. MODO CASHBACK (Saldo acumulado estilo billetera)
+      // 4. MODO CASHBACK
       const pctCash = Math.min(100, Math.round((actuales / meta) * 100));
       const faltanCash = Math.max(0, meta - actuales);
       const textoCash = faltanCash === 0
@@ -797,12 +826,12 @@
 
       return `
         <div class="text-center space-y-2.5">
-          <p class="text-[11px] uppercase tracking-wider font-bold text-slate-500">Saldo disponible en cashback</p>
-          <p class="text-3xl font-extrabold" style="color:${colorMarca};">$${actuales.toFixed(2)}</p>
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden max-w-xs mx-auto">
-            <div class="h-full rounded-full transition-all duration-500" style="width:${pctCash}%; background:${colorMarca};"></div>
+          <p class="text-[11px] uppercase tracking-wider font-bold ${txtClase}">Saldo disponible en cashback</p>
+          <p class="text-3xl font-extrabold" style="color:${tieneFondo ? "#FFFFFF" : colorMarca};">$${actuales.toFixed(2)}</p>
+          <div class="w-full h-2.5 ${tieneFondo ? "bg-white/30" : "bg-slate-200"} rounded-full overflow-hidden max-w-xs mx-auto">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${pctCash}%; background:${tieneFondo ? "#FFFFFF" : colorMarca};"></div>
           </div>
-          <p class="text-xs text-slate-700 pt-1">${textoCash}</p>
+          <p class="text-xs ${txtClase} pt-1">${textoCash}</p>
         </div>
       `;
     }
@@ -810,10 +839,31 @@
     function renderizarPasePrincipalWallet(cliente, s) {
       const color = s ? (s.color_hex || "#0F172A") : "#0F172A";
       const claro = esColorClaro(color);
+      const tipoFont = s && s.tipografia ? s.tipografia : "MODERNA";
 
       const container = document.getElementById("wallet-pass-container");
       container.style.backgroundColor = color;
       container.style.color = claro ? "#0F172A" : "#FFFFFF";
+      container.className = `rounded-[28px] overflow-hidden shadow-2xl border border-black/15 transition-all duration-300 font-card-${tipoFont}`;
+
+      // Imagen de fondo en la zona central (Estilo Kraken)
+      const bgImg = document.getElementById("wallet-stage-bg");
+      const bgOverlay = document.getElementById("wallet-stage-overlay");
+      const stageWrapper = document.getElementById("wallet-stage-wrapper");
+      const fondoUrl = s ? String(s.fondo_url || "").trim() : "";
+      const tieneFondo = Boolean(fondoUrl);
+
+      if (tieneFondo) {
+        bgImg.src = fondoUrl;
+        bgImg.classList.remove("hidden");
+        bgOverlay.classList.remove("hidden");
+        stageWrapper.className = "relative overflow-hidden border-y border-white/15 bg-slate-950 text-white";
+      } else {
+        bgImg.src = "";
+        bgImg.classList.add("hidden");
+        bgOverlay.classList.add("hidden");
+        stageWrapper.className = "relative overflow-hidden border-y border-black/10 bg-stone-100 text-slate-900";
+      }
 
       // Logo y Título
       const wLogo = document.getElementById("wallet-logo");
@@ -851,12 +901,12 @@
       // Zona central visual
       const stage = document.getElementById("wallet-stage");
       if (s) {
-        stage.innerHTML = construirStageVisualHTML(s, claro ? "#0F172A" : color);
+        stage.innerHTML = construirStageVisualHTML(s, claro && !tieneFondo ? "#0F172A" : color, tieneFondo);
       } else {
         stage.innerHTML = `<p class="text-xs text-slate-600 text-center py-2">Muestra este QR en cualquier comercio aliado para empezar a sumar beneficios.</p>`;
       }
 
-      // Pie del pase: Nombre + Próxima recompensa
+      // Pie del pase
       document.getElementById("cli-nombre").textContent = cliente.nombre;
       document.getElementById("cli-id").textContent = cliente.cliente_id;
 
@@ -890,7 +940,7 @@
           </div>`;
       }
 
-      // Enlace de Google Maps si tiene ubicación
+      // Enlace de Google Maps
       const mapsSlot = document.getElementById("wallet-maps-slot");
       mapsSlot.innerHTML = "";
       if (s) {
@@ -1057,7 +1107,6 @@
         }
       }
 
-      // Generar QR dentro del pase principal
       const qrBox = document.getElementById("qr-code");
       qrBox.innerHTML = "";
       new QRCode(qrBox, {
