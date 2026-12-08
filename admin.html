@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Panel Dueño & Mini-CRM · Fidelización</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-12">
+
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white text-center"></div>
+
+  <header id="admin-header" class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="adm-header-logo" src="" alt="Logo" class="hidden w-8 h-8 rounded-lg object-cover bg-white shrink-0" />
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Panel Dueño & Mini-CRM</p>
+          <h1 id="adm-header-nombre" class="font-bold text-base truncate">Gestión de Comercio</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="link-app-cliente" href="index.html" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          Ver App ↗
+        </a>
+        <button id="btn-salir-admin" onclick="cerrarSesionAdmin()" class="hidden bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-6">
+
+    <!-- Login Administrador -->
+    <section id="admin-login-box" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-xl font-bold text-slate-900">Acceso de Dueño / Administrador</h2>
+      <p class="text-sm text-slate-500 mt-1">Edita tu marca, premios y cumpleaños, o revisa tu Mini-CRM de clientes.</p>
+
+      <form onsubmit="iniciarSesionAdmin(event)" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ID de Comercio *</label>
+          <input type="text" id="adm-id" required placeholder="Ej. COM01"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">PIN de Administrador *</label>
+          <input type="password" id="adm-pin" required placeholder="Tu PIN admin"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="submit" id="btn-login-admin"
+          class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+          Entrar al Panel
+        </button>
+      </form>
+    </section>
+
+    <!-- Panel Principal Autenticado -->
+    <section id="admin-panel-box" class="hidden space-y-5">
+
+      <!-- Pestañas -->
+      <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm text-sm font-semibold">
+        <button id="tab-crm" onclick="cambiarTabAdmin('crm')" class="py-2.5 rounded-xl bg-slate-900 text-white transition">
+          📊 Mini-CRM & Cumpleaños
+        </button>
+        <button id="tab-config" onclick="cambiarTabAdmin('config')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          🎨 Mi Marca & Reglas
+        </button>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- TAB 1: MINI-CRM & ANALÍTICA               -->
+      <!-- ========================================== -->
+      <div id="panel-tab-crm" class="space-y-5">
+
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Resumen y Segmentos Accionables</h2>
+            <p class="text-xs text-slate-500">Contacta por WhatsApp con un clic a quienes tienen más chance de comprar hoy.</p>
+          </div>
+          <button onclick="cargarCRM()" class="bg-white border border-slate-300 hover:bg-slate-50 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm">
+            ↻ Actualizar
+          </button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <p class="text-[11px] text-slate-500 font-medium">Clientes en local</p>
+            <p id="kpi-clientes" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <p class="text-[11px] text-slate-500 font-medium">Compras</p>
+            <p id="kpi-compras" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <p class="text-[11px] text-slate-500 font-medium">Ventas reg. ($)</p>
+            <p id="kpi-ventas" class="text-2xl font-extrabold text-emerald-700 mt-1">$0.00</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <p class="text-[11px] text-slate-500 font-medium">Cumpleaños mes</p>
+            <p id="kpi-cumple" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Segmento 1: Cumpleañeros del Mes -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">🎂 Cumpleañeros de este mes</h3>
+            <span id="badge-cumple-premio" class="text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-lg">Sin premio configurado</span>
+          </div>
+          <div id="lista-cumple" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Segmento 2: A Punto de Ganar Premio -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm">🎯 A punto de ganar su premio (75%+)</h3>
+          <div id="lista-casi-meta" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Segmento 3: Clientes en Riesgo (+30 días sin volver) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm">💤 En riesgo de fuga (+30 días sin visitar)</h3>
+          <div id="lista-riesgo" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Segmento 4: Top VIPs -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm">👑 Top clientes VIP</h3>
+          <div id="lista-vips" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: EDITAR MARCA, REGLAS Y CUMPLEAÑOS  -->
+      <!-- ========================================== -->
+      <form id="panel-tab-config" onsubmit="guardarConfiguracionComercio(event)" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Personalización y Reglas del Negocio</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre comercial *</label>
+            <input type="text" id="cfg-nombre" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Color principal (HEX)</label>
+            <div class="flex gap-2">
+              <input type="color" id="cfg-color-picker" oninput="document.getElementById('cfg-color').value = this.value.toUpperCase()"
+                class="w-12 h-10 rounded-lg border border-slate-300 cursor-pointer" />
+              <input type="text" id="cfg-color" oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)) document.getElementById('cfg-color-picker').value = this.value"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Eslogan / Promesa en pantalla de bienvenida</label>
+          <input type="text" id="cfg-eslogan" placeholder="Ej. Cada visita suma para tu premio gratis"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <!-- Logo: URL o Compresión automática en el navegador -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-700">Logo del comercio</label>
+            <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 transition">
+              📁 Subir imagen (auto-comprime)
+              <input type="file" accept="image/*" onchange="procesarLogoArchivo(event)" class="hidden" />
+            </label>
+          </div>
+          <input type="text" id="cfg-logo" placeholder="https://... o sube una imagen arriba"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          <p class="text-[11px] text-slate-500">Si subes una foto, se redimensiona automáticamente a 220px para mantener rápida tu hoja de Google Sheets.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Modo acumulación</label>
+            <select id="cfg-modo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="SELLOS">SELLOS</option>
+              <option value="PUNTOS">PUNTOS</option>
+              <option value="CASHBACK">CASHBACK</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Regla (sellos/pts/%)</label>
+            <input type="number" step="0.01" id="cfg-regla" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Meta para premio</label>
+            <input type="number" step="0.01" id="cfg-meta-pts" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Premio de la meta *</label>
+            <input type="text" id="cfg-premio" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Días de racha</label>
+            <input type="number" id="cfg-dias-racha" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">% Desc. racha (0 = x2)</label>
+            <input type="number" step="1" min="0" max="90" id="cfg-desc-racha" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <!-- Regalo de Cumpleaños -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+          <label class="block text-xs font-bold text-amber-900 mb-1">🎂 Regalo de cumpleaños (1 vez al año en su mes)</label>
+          <input type="text" id="cfg-premio-cumple" placeholder="Ej. Postre gratis o 15% de descuento en su mes"
+            class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white" />
+        </div>
+
+        <!-- Ubicación -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección visible</label>
+            <input type="text" id="cfg-direccion" placeholder="Ej. Almax Center, Samborondón"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Latitud</label>
+            <input type="text" id="cfg-lat" placeholder="-2.0785" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Longitud</label>
+            <input type="text" id="cfg-lng" placeholder="-79.8820" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="usarMiUbicacionEnForm()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-3 rounded-xl text-xs transition">
+              📍 Usar GPS actual
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-guardar-cfg"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm transition flex items-center justify-center gap-2">
+          ✓ Guardar Cambios en Google Sheets
+        </button>
+      </form>
+
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz2svYe--oFebzsrtKQZSg6jnyN7XVWe-yv0nQ2XoC1ypS-5XzUdcOq5gtGl25khtm5/exec";
+
+    let adminComercio = null;
+    let adminPin = null;
+
+    async function llamarAPI(payload) {
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error("Error de red");
+      return await resp.json();
+    }
+
+    function mostrarToast(msg, tipo = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white text-center " +
+        (tipo === "error" ? "bg-rose-600" : tipo === "info" ? "bg-amber-600" : "bg-emerald-600");
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function setLoading(btnId, loading, textoOriginal) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = loading;
+      if (loading) {
+        btn.dataset.orig = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner"></span> Guardando...';
+      } else {
+        btn.innerHTML = textoOriginal || btn.dataset.orig || "Continuar";
+      }
+    }
+
+    function limpiarTelefonoWA(tel) {
+      let limpio = String(tel || "").replace(/\D/g, "");
+      if (limpio.length === 10 && limpio.startsWith("0")) {
+        limpio = "593" + limpio.substring(1);
+      }
+      return limpio;
+    }
+
+    function abrirWhatsAppCliente(tel, mensaje) {
+      const num = limpiarTelefonoWA(tel);
+      if (!num) {
+        mostrarToast("Este cliente no tiene WhatsApp válido.", "error");
+        return;
+      }
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(mensaje)}`, "_blank");
+    }
+
+    async function iniciarSesionAdmin(e) {
+      e.preventDefault();
+      setLoading("btn-login-admin", true);
+      const comercio_id = document.getElementById("adm-id").value.trim().toUpperCase();
+      const pin_admin = document.getElementById("adm-pin").value.trim();
+
+      try {
+        const res = await llamarAPI({ accion: "login_admin", comercio_id, pin_admin });
+        if (res.status === "ok") {
+          adminComercio = res.comercio;
+          adminPin = pin_admin;
+          sessionStorage.setItem("fid_adm_com", JSON.stringify(adminComercio));
+          sessionStorage.setItem("fid_adm_pin", adminPin);
+          activarPanelAdmin();
+          await cargarCRM();
+        } else {
+          mostrarToast(res.mensaje || "Acceso denegado", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de conexión", "error");
+      } finally {
+        setLoading("btn-login-admin", false, "Entrar al Panel");
+      }
+    }
+
+    function activarPanelAdmin() {
+      document.getElementById("admin-login-box").classList.add("hidden");
+      document.getElementById("admin-panel-box").classList.remove("hidden");
+      document.getElementById("btn-salir-admin").classList.remove("hidden");
+
+      const color = adminComercio.color_hex || "#0F172A";
+      document.getElementById("admin-header").style.backgroundColor = color;
+      document.getElementById("adm-header-nombre").textContent = adminComercio.nombre;
+      document.getElementById("link-app-cliente").href = `index.html?comercio=${adminComercio.comercio_id}`;
+
+      const logoEl = document.getElementById("adm-header-logo");
+      if (adminComercio.logo_url) {
+        logoEl.src = adminComercio.logo_url;
+        logoEl.classList.remove("hidden");
+      } else {
+        logoEl.classList.add("hidden");
+      }
+
+      llenarFormularioConfig(adminComercio);
+    }
+
+    function llenarFormularioConfig(com) {
+      document.getElementById("cfg-nombre").value = com.nombre || "";
+      document.getElementById("cfg-color").value = com.color_hex || "#1E293B";
+      document.getElementById("cfg-color-picker").value = /^#[0-9A-Fa-f]{6}$/.test(com.color_hex) ? com.color_hex : "#1E293B";
+      document.getElementById("cfg-eslogan").value = com.eslogan || "";
+      document.getElementById("cfg-logo").value = com.logo_url || "";
+      document.getElementById("cfg-modo").value = com.modo_acumulacion || "SELLOS";
+      document.getElementById("cfg-regla").value = com.regla_puntos ?? 1;
+      document.getElementById("cfg-meta-pts").value = com.puntos_meta ?? 8;
+      document.getElementById("cfg-premio").value = com.premio_meta || "";
+      document.getElementById("cfg-dias-racha").value = com.dias_racha ?? 15;
+      document.getElementById("cfg-desc-racha").value = com.descuento_racha_pct ?? 0;
+      document.getElementById("cfg-premio-cumple").value = com.premio_cumple || "";
+      document.getElementById("cfg-direccion").value = com.direccion || "";
+      document.getElementById("cfg-lat").value = com.latitud ?? "";
+      document.getElementById("cfg-lng").value = com.longitud ?? "";
+    }
+
+    function cerrarSesionAdmin() {
+      sessionStorage.removeItem("fid_adm_com");
+      sessionStorage.removeItem("fid_adm_pin");
+      adminComercio = null;
+      adminPin = null;
+      document.getElementById("btn-salir-admin").classList.add("hidden");
+      document.getElementById("admin-panel-box").classList.add("hidden");
+      document.getElementById("admin-login-box").classList.remove("hidden");
+    }
+
+    function cambiarTabAdmin(tab) {
+      const tCrm = document.getElementById("tab-crm");
+      const tCfg = document.getElementById("tab-config");
+      const pCrm = document.getElementById("panel-tab-crm");
+      const pCfg = document.getElementById("panel-tab-config");
+
+      if (tab === "crm") {
+        tCrm.className = "py-2.5 rounded-xl bg-slate-900 text-white transition";
+        tCfg.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+        pCrm.classList.remove("hidden");
+        pCfg.classList.add("hidden");
+        cargarCRM();
+      } else {
+        tCfg.className = "py-2.5 rounded-xl bg-slate-900 text-white transition";
+        tCrm.className = "py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition";
+        pCfg.classList.remove("hidden");
+        pCrm.classList.add("hidden");
+      }
+    }
+
+    function procesarLogoArchivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 220;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          document.getElementById("cfg-logo").value = dataUrl;
+          mostrarToast("Logo comprimido listo para guardar");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function usarMiUbicacionEnForm() {
+      if (!navigator.geolocation) return mostrarToast("GPS no disponible", "error");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("cfg-lat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("cfg-lng").value = pos.coords.longitude.toFixed(6);
+          mostrarToast("Coordenadas GPS insertadas");
+        },
+        () => mostrarToast("No se pudo obtener GPS", "error")
+      );
+    }
+
+    async function guardarConfiguracionComercio(e) {
+      e.preventDefault();
+      setLoading("btn-guardar-cfg", true);
+      try {
+        const res = await llamarAPI({
+          accion: "actualizar_comercio",
+          comercio_id: adminComercio.comercio_id,
+          pin_admin: adminPin,
+          nombre: document.getElementById("cfg-nombre").value.trim(),
+          color_hex: document.getElementById("cfg-color").value.trim().toUpperCase(),
+          eslogan: document.getElementById("cfg-eslogan").value.trim(),
+          logo_url: document.getElementById("cfg-logo").value.trim(),
+          modo_acumulacion: document.getElementById("cfg-modo").value,
+          regla_puntos: parseFloat(document.getElementById("cfg-regla").value) || 1,
+          puntos_meta: parseFloat(document.getElementById("cfg-meta-pts").value) || 1,
+          premio_meta: document.getElementById("cfg-premio").value.trim(),
+          dias_racha: parseInt(document.getElementById("cfg-dias-racha").value, 10) || 15,
+          descuento_racha_pct: parseFloat(document.getElementById("cfg-desc-racha").value) || 0,
+          premio_cumple: document.getElementById("cfg-premio-cumple").value.trim(),
+          direccion: document.getElementById("cfg-direccion").value.trim(),
+          latitud: document.getElementById("cfg-lat").value.trim(),
+          longitud: document.getElementById("cfg-lng").value.trim()
+        });
+
+        if (res.status === "ok") {
+          adminComercio = res.comercio;
+          sessionStorage.setItem("fid_adm_com", JSON.stringify(adminComercio));
+          activarPanelAdmin();
+          mostrarToast("Cambios guardados en tu Google Sheet");
+        } else {
+          mostrarToast(res.mensaje || "No se pudo guardar", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de red al guardar", "error");
+      } finally {
+        setLoading("btn-guardar-cfg", false, "✓ Guardar Cambios en Google Sheets");
+      }
+    }
+
+    async function cargarCRM() {
+      if (!adminComercio || !adminPin) return;
+      try {
+        const res = await llamarAPI({
+          accion: "obtener_crm",
+          comercio_id: adminComercio.comercio_id,
+          pin_admin: adminPin
+        });
+        if (res.status === "ok") {
+          renderCRM(res);
+        } else {
+          mostrarToast(res.mensaje || "Error cargando CRM", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de red en CRM", "error");
+      }
+    }
+
+    function renderFilaCRM(cli, msgWA, badgeTexto) {
+      const div = document.createElement("div");
+      div.className = "flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3";
+      div.innerHTML = `
+        <div class="min-w-0">
+          <p class="font-bold text-sm text-slate-900 truncate">${cli.nombre}</p>
+          <p class="text-xs text-slate-500 truncate">${cli.whatsapp || "Sin WA"} · ${badgeTexto}</p>
+        </div>
+        <button class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+          WhatsApp
+        </button>
+      `;
+      div.querySelector("button").addEventListener("click", () => abrirWhatsAppCliente(cli.whatsapp, msgWA));
+      return div;
+    }
+
+    function renderCRM(data) {
+      document.getElementById("kpi-clientes").textContent = data.kpis.clientes_en_comercio;
+      document.getElementById("kpi-compras").textContent = data.kpis.compras_registradas;
+      document.getElementById("kpi-ventas").textContent = "$" + Number(data.kpis.ventas_registradas).toFixed(2);
+      document.getElementById("kpi-cumple").textContent = data.kpis.cumpleaneros_mes;
+
+      const premioCumple = adminComercio.premio_cumple || "un detalle especial";
+      document.getElementById("badge-cumple-premio").textContent = adminComercio.premio_cumple
+        ? "Regalo: " + adminComercio.premio_cumple
+        : "Configura regalo en 'Mi Marca'";
+
+      // 1. Cumpleañeros
+      const lCumple = document.getElementById("lista-cumple");
+      lCumple.innerHTML = "";
+      if (data.segmentos.cumpleaneros.length === 0) {
+        lCumple.innerHTML = '<p class="text-xs text-slate-400 py-2">No hay clientes registrados que cumplan años este mes.</p>';
+      } else {
+        data.segmentos.cumpleaneros.forEach(c => {
+          const estado = c.ya_canjeo_cumple ? "Ya canjeó este año" : `Cumple: ${c.fecha_nacimiento || "este mes"}`;
+          const msg = `¡Hola ${c.nombre}! En ${adminComercio.nombre} celebramos tu mes de cumpleaños con ${premioCumple}. Muestra tu tarjeta QR cuando nos visites 🎉`;
+          lCumple.appendChild(renderFilaCRM(c, msg, estado));
+        });
+      }
+
+      // 2. A punto de ganar premio
+      const lCasi = document.getElementById("lista-casi-meta");
+      lCasi.innerHTML = "";
+      if (data.segmentos.a_punto_canje.length === 0) {
+        lCasi.innerHTML = '<p class="text-xs text-slate-400 py-2">Aún no hay clientes al 75% o más de la meta.</p>';
+      } else {
+        data.segmentos.a_punto_canje.forEach(c => {
+          const msg = `¡Hola ${c.nombre}! Ya llevas el ${c.pct_meta}% para tu premio "${adminComercio.premio_meta}" en ${adminComercio.nombre}. ¡Te esperamos pronto!`;
+          lCasi.appendChild(renderFilaCRM(c, msg, `${c.pct_meta}% de la meta`));
+        });
+      }
+
+      // 3. En riesgo
+      const lRiesgo = document.getElementById("lista-riesgo");
+      lRiesgo.innerHTML = "";
+      if (data.segmentos.en_riesgo.length === 0) {
+        lRiesgo.innerHTML = '<p class="text-xs text-slate-400 py-2">Sin clientes con +30 días de inactividad.</p>';
+      } else {
+        data.segmentos.en_riesgo.forEach(c => {
+          const msg = `¡Hola ${c.nombre}! Te extrañamos en ${adminComercio.nombre}. Pasa esta semana y sigue sumando hacia "${adminComercio.premio_meta}" 😊`;
+          lRiesgo.appendChild(renderFilaCRM(c, msg, `${c.dias_sin_visitar} días sin visitar`));
+        });
+      }
+
+      // 4. Top VIPs
+      const lVips = document.getElementById("lista-vips");
+      lVips.innerHTML = "";
+      if (data.segmentos.top_vips.length === 0) {
+        lVips.innerHTML = '<p class="text-xs text-slate-400 py-2">Aún no hay compras registradas.</p>';
+      } else {
+        data.segmentos.top_vips.forEach(c => {
+          const msg = `¡Hola ${c.nombre}! Gracias por ser uno de nuestros clientes más fieles en ${adminComercio.nombre}. ¡Qué gusto saludarte!`;
+          lVips.appendChild(renderFilaCRM(c, msg, `${c.visitas_totales} visitas · $${c.gasto_total.toFixed(2)} reg.`));
+        });
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const comParam = params.get("comercio");
+      if (comParam) document.getElementById("adm-id").value = comParam.toUpperCase();
+
+      const savedCom = sessionStorage.getItem("fid_adm_com");
+      const savedPin = sessionStorage.getItem("fid_adm_pin");
+      if (savedCom && savedPin) {
+        adminComercio = JSON.parse(savedCom);
+        adminPin = savedPin;
+        activarPanelAdmin();
+        cargarCRM();
+      }
+    });
+  </script>
+</body>
+</html>
