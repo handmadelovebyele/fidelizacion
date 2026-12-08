@@ -19,7 +19,7 @@
     }
     #qr-code img, #qr-code canvas {
       margin: 0 auto;
-      border-radius: 8px;
+      border-radius: 10px;
     }
     .spinner {
       border: 3px solid rgba(255, 255, 255, 0.3);
@@ -35,9 +35,9 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-10">
+<body class="bg-slate-200/80 text-slate-900 min-h-screen pb-10">
 
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white text-center transition-all"></div>
 
   <header id="app-header" class="bg-slate-900 text-white sticky top-0 z-40 shadow-md transition-colors duration-300">
     <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
@@ -67,9 +67,12 @@
 
   <main class="max-w-md mx-auto px-4 pt-5">
 
-    <!-- VISTA 1: CLIENTE -->
+    <!-- ========================================== -->
+    <!-- VISTA 1: CLIENTE                           -->
+    <!-- ========================================== -->
     <section id="vista-cliente">
 
+      <!-- Auth Cliente -->
       <div id="cliente-auth" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div id="auth-brand-banner" class="hidden mb-4 flex items-center gap-3 pb-4 border-b border-slate-100">
           <img id="auth-logo" src="" alt="Logo" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
@@ -136,64 +139,99 @@
         </form>
       </div>
 
+      <!-- Panel Cliente Autenticado -->
       <div id="cliente-panel" class="hidden space-y-4">
 
-        <div id="cli-pass-card" class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg transition-colors duration-300">
-          <div class="flex items-start justify-between gap-2">
+        <!-- ================================================ -->
+        <!-- PASE ESTILO APPLE WALLET (TARJETA PROTAGONISTA)   -->
+        <!-- ================================================ -->
+        <div id="wallet-pass-container" class="rounded-3xl overflow-hidden shadow-xl border border-black/10 bg-slate-900 text-white transition-all duration-300">
+
+          <!-- 1. Cabecera del Pase (Logo, Marca y Balance a la derecha) -->
+          <div id="wallet-header" class="px-5 pt-4 pb-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <img id="pass-logo" src="" alt="Logo" class="hidden w-11 h-11 rounded-xl object-cover bg-white border border-white/20 shrink-0" />
+              <img id="wallet-logo" src="" alt="Logo" class="hidden w-11 h-11 rounded-full object-cover bg-white p-0.5 shadow-sm shrink-0" />
+              <div id="wallet-logo-fallback" class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center font-extrabold text-base shrink-0">
+                ★
+              </div>
               <div class="min-w-0">
-                <p id="pass-label" class="text-[11px] uppercase tracking-wider text-white/75 font-semibold truncate">Pase de Cliente</p>
-                <h2 id="cli-nombre" class="text-xl font-bold mt-0.5 truncate">--</h2>
-                <p id="cli-id" class="text-xs text-white/70 font-mono mt-0.5">--</p>
+                <h2 id="wallet-brand-title" class="font-extrabold text-lg tracking-tight leading-tight truncate">Club Aliado</h2>
+                <p id="wallet-brand-sub" class="text-[10px] uppercase tracking-widest opacity-75 font-bold mt-0.5 truncate">MEMBER PASS</p>
               </div>
             </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button onclick="refrescarCliente()" title="Actualizar saldos"
-                class="bg-white/15 hover:bg-white/25 p-2 rounded-xl text-xs transition">
-                ↻
-              </button>
-              <button onclick="cerrarSesionCliente()" title="Cerrar sesión"
-                class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs transition">
-                Salir
-              </button>
+
+            <div class="text-right shrink-0">
+              <p id="wallet-metric-label" class="text-[10px] uppercase tracking-wider opacity-75 font-bold">BALANCE</p>
+              <p id="wallet-metric-value" class="text-2xl font-extrabold leading-none mt-1">0</p>
             </div>
           </div>
 
-          <div class="mt-5 bg-white p-4 rounded-2xl flex flex-col items-center">
-            <div id="qr-code"></div>
-            <p class="text-[11px] text-slate-500 mt-2.5 font-medium text-center">
-              Muestra este QR en caja para sumar beneficios, activar rachas o canjear premios
-            </p>
+          <!-- 2. Zona Central Visual (Cuadrícula de Sellos / Hitos con Fotos / Cashback) -->
+          <div id="wallet-stage" class="px-5 py-5 bg-stone-100 text-slate-900 border-y border-black/10">
+            <!-- Se renderiza dinámicamente según el estilo del comercio -->
+          </div>
+
+          <!-- 3. Datos del Titular + Próxima Recompensa + QR Integrado -->
+          <div id="wallet-footer" class="px-5 pt-4 pb-5">
+            <div class="grid grid-cols-2 gap-3 text-left">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-wider opacity-70 font-bold">NOMBRE</p>
+                <p id="cli-nombre" class="text-base font-bold truncate mt-0.5">--</p>
+                <p id="cli-id" class="text-[11px] font-mono opacity-65 mt-0.5">--</p>
+              </div>
+              <div class="text-right min-w-0">
+                <p id="wallet-next-label" class="text-[10px] uppercase tracking-wider opacity-70 font-bold">PARA CORTESÍA</p>
+                <p id="wallet-next-value" class="text-base font-extrabold truncate mt-0.5">--</p>
+                <p id="wallet-next-prize" class="text-[11px] opacity-75 truncate mt-0.5">--</p>
+              </div>
+            </div>
+
+            <!-- Avisos de Racha o Cumpleaños dentro del Pase -->
+            <div id="wallet-badges" class="mt-3 space-y-1.5"></div>
+
+            <!-- Código QR blanco tipo Apple Wallet -->
+            <div class="mt-4 bg-white rounded-2xl p-3.5 shadow-inner flex flex-col items-center">
+              <div id="qr-code"></div>
+              <p class="text-[11px] text-slate-500 mt-2 font-medium text-center">
+                Muestra este QR en caja para sumar o canjear
+              </p>
+            </div>
+
+            <!-- Botones discretos de actualizar / salir / Maps -->
+            <div class="mt-3.5 flex items-center justify-between gap-2 text-xs">
+              <div id="wallet-maps-slot" class="min-w-0"></div>
+              <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button onclick="refrescarCliente()" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-semibold transition">
+                  ↻ Actualizar
+                </button>
+                <button onclick="cerrarSesionCliente()" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-semibold transition">
+                  Salir
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div id="wrap-protagonista" class="hidden">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <h3 class="text-sm font-bold text-slate-800">Tu progreso aquí</h3>
-            <span class="text-xs text-slate-500">En vivo</span>
-          </div>
-          <div id="card-protagonista"></div>
-        </div>
-
-        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <!-- Bloque Viral: Invita y Gana -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-bold uppercase tracking-wide text-indigo-700">Invita y Gana</p>
               <p class="text-xs text-slate-600 mt-0.5">Comparte tu enlace. Cuando tu amigo haga su primera compra, ambos ganan bono.</p>
             </div>
-            <span id="cli-cod-ref" class="shrink-0 bg-white border border-indigo-200 px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-indigo-700">--</span>
+            <span id="cli-cod-ref" class="shrink-0 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-indigo-700">--</span>
           </div>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button onclick="compartirWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
               Enviar por WhatsApp
             </button>
-            <button onclick="copiarReferido()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold py-2.5 rounded-xl transition">
+            <button onclick="copiarReferido()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 rounded-xl transition">
               Copiar enlace
             </button>
           </div>
         </div>
 
+        <!-- Sección Secundaria Colapsable: Otros Comercios Aliados (Modo Híbrido) -->
         <div id="wrap-aliados-secundarios" class="hidden">
           <button onclick="toggleAliados()" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between text-left shadow-sm hover:bg-slate-50 transition">
             <div>
@@ -206,7 +244,7 @@
           <div id="panel-aliados-secundarios" class="hidden mt-3 space-y-3">
             <div class="flex justify-end">
               <button onclick="activarUbicacion()" id="btn-geo-sec"
-                class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                class="text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
                 📍 Ordenar por cercanía
               </button>
             </div>
@@ -214,11 +252,12 @@
           </div>
         </div>
 
+        <!-- Listado General (cuando se entra sin ?comercio=...) -->
         <div id="wrap-todos-general" class="hidden">
           <div class="flex items-center justify-between mb-2.5 px-1 gap-2">
-            <h3 class="text-sm font-bold text-slate-800">Comercios aliados</h3>
+            <h3 class="text-sm font-bold text-slate-800">Todas tus tarjetas de comercios aliados</h3>
             <button onclick="activarUbicacion()" id="btn-geo-gen"
-              class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+              class="text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
               📍 Cerca de mí
             </button>
           </div>
@@ -228,7 +267,9 @@
       </div>
     </section>
 
-    <!-- VISTA 2: COMERCIO / CAJERO -->
+    <!-- ========================================== -->
+    <!-- VISTA 2: COMERCIO / CAJERO                 -->
+    <!-- ========================================== -->
     <section id="vista-comercio" class="hidden">
 
       <div id="comercio-auth" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
@@ -310,7 +351,6 @@
             </button>
           </div>
 
-          <!-- Alerta Cumpleaños -->
           <div id="cc-alerta-cumple" class="hidden rounded-xl p-3 bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-950 space-y-2">
             <p id="cc-cumple-texto" class="text-xs font-bold"></p>
             <button type="button" id="btn-canjear-cumple" onclick="canjearCumpleCajero()"
@@ -319,7 +359,6 @@
             </button>
           </div>
 
-          <!-- Alerta Racha -->
           <div id="cc-alerta-racha" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
 
           <div class="grid grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
@@ -419,6 +458,15 @@
       return valor + " pts";
     }
 
+    function esColorClaro(hex) {
+      if (!hex || !hex.startsWith("#") || hex.length < 7) return false;
+      const r = parseInt(hex.substr(1, 2), 16);
+      const g = parseInt(hex.substr(3, 2), 16);
+      const b = parseInt(hex.substr(5, 2), 16);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.72;
+    }
+
     function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -465,10 +513,14 @@
 
     function aplicarBrandingVisual(com) {
       const color = com.color_hex || "#0F172A";
+      const claro = esColorClaro(color);
       document.title = com.nombre + " · Club de Beneficios";
 
-      document.getElementById("app-header").style.backgroundColor = color;
+      const header = document.getElementById("app-header");
+      header.style.backgroundColor = color;
+      header.style.color = claro ? "#0F172A" : "#FFFFFF";
       document.getElementById("brand-name").textContent = com.nombre;
+
       if (com.logo_url) {
         const bLogo = document.getElementById("brand-logo");
         bLogo.src = com.logo_url;
@@ -486,16 +538,8 @@
       }
       document.getElementById("auth-titulo").textContent = "Únete al Club de " + com.nombre;
       document.getElementById("auth-subtitulo").textContent = com.eslogan || `Acumula y gana: ${com.premio_meta}.`;
-      document.getElementById("btn-registro").style.backgroundColor = color;
-      document.getElementById("btn-ingreso").style.backgroundColor = color;
-
-      document.getElementById("cli-pass-card").style.backgroundColor = color;
-      document.getElementById("pass-label").textContent = "Pase VIP · " + com.nombre;
-      if (com.logo_url) {
-        const pLogo = document.getElementById("pass-logo");
-        pLogo.src = com.logo_url;
-        pLogo.classList.remove("hidden");
-      }
+      document.getElementById("btn-registro").style.backgroundColor = claro ? "#0F172A" : color;
+      document.getElementById("btn-ingreso").style.backgroundColor = claro ? "#0F172A" : color;
     }
 
     function cambiarVista(vista) {
@@ -609,7 +653,262 @@
       }
     }
 
-    function crearTarjetaSaldoHTML(s, esProtagonista = false) {
+    // ========================================================
+    // RENDERIZADO ESTILO APPLE WALLET (3 ESTILOS VISUALES)
+    // ========================================================
+    function construirStageVisualHTML(s, colorMarca) {
+      const modo = s.modo_acumulacion;
+      const actuales = Number(s.puntos_actuales || 0);
+      const meta = Number(s.puntos_meta || 1);
+      const estilo = s.estilo_tarjeta || (modo === "SELLOS" ? "SELLOS_GRID" : modo === "PUNTOS" ? "HITOS_LINEA" : "CASHBACK_CARD");
+      const hitos = Array.isArray(s.hitos_json) ? s.hitos_json : [];
+
+      // 1. ESTILO KRAKEN: Cuadrícula de Sellos Encendidos / Apagados
+      if (modo === "SELLOS" || estilo === "SELLOS_GRID") {
+        const totalSlots = Math.min(20, Math.max(1, Math.round(meta)));
+        const llenos = Math.min(totalSlots, Math.max(0, Math.floor(actuales)));
+        const cols = totalSlots <= 5 ? totalSlots : (totalSlots <= 8 ? 4 : 5);
+        const icono = s.sello_icono || "★";
+        const esImagen = icono.startsWith("http") || icono.startsWith("data:image");
+
+        let itemsHTML = "";
+        for (let i = 0; i < totalSlots; i++) {
+          const activo = i < llenos;
+          if (esImagen) {
+            itemsHTML += `
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center p-1.5 transition-all ${activo ? "scale-105 shadow-md bg-white ring-2" : "opacity-35 grayscale bg-slate-200"}"
+                   style="${activo ? `border-color:${colorMarca}; --tw-ring-color:${colorMarca};` : ""}">
+                <img src="${icono}" alt="Sello" class="w-full h-full object-contain rounded-xl" />
+              </div>`;
+          } else {
+            itemsHTML += `
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-bold transition-all ${activo ? "text-white shadow-md scale-105" : "bg-slate-200/90 text-slate-400 border border-slate-300/80"}"
+                   style="${activo ? `background-color:${colorMarca};` : ""}">
+                ${icono}
+              </div>`;
+          }
+        }
+
+        const faltan = Math.max(0, totalSlots - llenos);
+        const pieTexto = faltan === 0
+          ? `🎉 ¡Tarjeta completa! Reclama tu ${s.premio_meta} en caja`
+          : `Te ${faltan === 1 ? "falta" : "faltan"} <strong>${faltan}</strong> ${faltan === 1 ? "sello" : "sellos"} para tu <strong>${s.premio_meta}</strong>`;
+
+        return `
+          <div class="flex flex-col items-center">
+            <div class="grid gap-2.5 justify-items-center" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+              ${itemsHTML}
+            </div>
+            <p class="text-xs text-slate-700 mt-4 text-center">${pieTexto}</p>
+          </div>
+        `;
+      }
+
+      // 2. ESTILO AMOR ANIMAL (Tarjetas circulares con foto y nivel/puntos)
+      if (estilo === "NIVELES_FOTOS" && hitos.length > 0) {
+        const cols = Math.min(3, hitos.length);
+        const tarjetasHTML = hitos.slice(0, 3).map(h => {
+          const alcanzado = actuales >= h.pts;
+          const imgBlock = h.img
+            ? `<img src="${h.img}" alt="${h.nombre}" class="w-16 h-16 rounded-full object-cover mx-auto border-2 shadow-sm ${alcanzado ? "" : "opacity-75"}" style="border-color:${colorMarca};" />`
+            : `<div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-lg font-extrabold text-white shadow-sm" style="background:${colorMarca};">${h.pts}</div>`;
+          return `
+            <div class="text-center flex flex-col items-center">
+              <p class="text-xs font-extrabold text-slate-900 mb-1.5 truncate w-full">${h.nombre}</p>
+              <div class="w-6 h-0.5 mb-2 rounded-full" style="background:${colorMarca};"></div>
+              ${imgBlock}
+              <p class="text-xs font-bold mt-2 ${alcanzado ? "text-emerald-700" : "text-slate-700"}">
+                ${alcanzado ? "✓ " : ""}${h.pts} pts
+              </p>
+            </div>
+          `;
+        }).join("");
+
+        const prox = hitos.find(h => actuales < h.pts);
+        const faltanTxt = prox
+          ? `Te faltan <strong>${prox.pts - actuales} pts</strong> para <strong>${prox.nombre}</strong>`
+          : `🎉 ¡Alcanzaste el nivel máximo!`;
+
+        return `
+          <div>
+            <div class="grid gap-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+              ${tarjetasHTML}
+            </div>
+            <p class="text-xs text-slate-700 mt-3.5 text-center">${faltanTxt}</p>
+          </div>
+        `;
+      }
+
+      // 3. ESTILO PROT INN (Línea de progreso con hitos escalonados e imágenes)
+      if (modo === "PUNTOS" || estilo === "HITOS_LINEA") {
+        const listaHitos = hitos.length > 0
+          ? hitos.slice(0, 4)
+          : [
+              { pts: Math.round(meta * 0.5), nombre: "Meta intermedia", img: "" },
+              { pts: meta, nombre: s.premio_meta, img: "" }
+            ];
+
+        const maxPts = listaHitos[listaHitos.length - 1].pts || meta;
+        const pctLinea = Math.min(100, Math.round((actuales / maxPts) * 100));
+
+        const nodosHTML = listaHitos.map(h => {
+          const cumplido = actuales >= h.pts;
+          const visual = h.img
+            ? `<img src="${h.img}" alt="${h.nombre}" class="w-11 h-11 rounded-xl object-contain mx-auto mb-1.5 ${cumplido ? "" : "opacity-80"}" />`
+            : `<div class="w-10 h-10 rounded-xl mx-auto mb-1.5 flex items-center justify-center text-sm font-bold ${cumplido ? "text-white" : "bg-slate-200 text-slate-600"}" style="${cumplido ? `background:${colorMarca};` : ""}">🎁</div>`;
+
+          return `
+            <div class="flex flex-col items-center text-center min-w-0 px-0.5">
+              ${visual}
+              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm z-10"
+                   style="background:${cumplido ? colorMarca : "#CBD5E1"};"></div>
+              <p class="text-[11px] font-bold text-slate-800 leading-tight mt-1.5 line-clamp-2">${h.nombre}</p>
+              <p class="text-[10px] font-semibold text-slate-500 mt-0.5">${h.pts} pts</p>
+            </div>
+          `;
+        }).join("");
+
+        const proxHito = listaHitos.find(h => actuales < h.pts);
+        const mensajeFaltan = proxHito
+          ? `Te faltan <strong>${proxHito.pts - actuales}</strong> pts para tu <strong>${proxHito.nombre}</strong>`
+          : `🎉 ¡Tienes puntos listos para canjear ${s.premio_meta}!`;
+
+        return `
+          <div>
+            <div class="relative">
+              <div class="grid gap-1" style="grid-template-columns: repeat(${listaHitos.length}, minmax(0, 1fr));">
+                ${nodosHTML}
+              </div>
+              <div class="w-full h-1.5 bg-slate-300/80 rounded-full -mt-[42px] mb-[36px] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pctLinea}%; background:${colorMarca};"></div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-700 mt-2 text-center">${mensajeFaltan}</p>
+          </div>
+        `;
+      }
+
+      // 4. MODO CASHBACK (Saldo acumulado estilo billetera)
+      const pctCash = Math.min(100, Math.round((actuales / meta) * 100));
+      const faltanCash = Math.max(0, meta - actuales);
+      const textoCash = faltanCash === 0
+        ? `🎉 ¡Ya puedes usar tus <strong>$${actuales.toFixed(2)}</strong> en caja!`
+        : `Acumula <strong>$${faltanCash.toFixed(2)}</strong> más para desbloquear tu canje (${s.premio_meta})`;
+
+      return `
+        <div class="text-center space-y-2.5">
+          <p class="text-[11px] uppercase tracking-wider font-bold text-slate-500">Saldo disponible en cashback</p>
+          <p class="text-3xl font-extrabold" style="color:${colorMarca};">$${actuales.toFixed(2)}</p>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden max-w-xs mx-auto">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${pctCash}%; background:${colorMarca};"></div>
+          </div>
+          <p class="text-xs text-slate-700 pt-1">${textoCash}</p>
+        </div>
+      `;
+    }
+
+    function renderizarPasePrincipalWallet(cliente, s) {
+      const color = s ? (s.color_hex || "#0F172A") : "#0F172A";
+      const claro = esColorClaro(color);
+
+      const container = document.getElementById("wallet-pass-container");
+      container.style.backgroundColor = color;
+      container.style.color = claro ? "#0F172A" : "#FFFFFF";
+
+      // Logo y Título
+      const wLogo = document.getElementById("wallet-logo");
+      const wFallback = document.getElementById("wallet-logo-fallback");
+      const logoUrl = s ? s.logo_url : "";
+      if (logoUrl) {
+        wLogo.src = logoUrl;
+        wLogo.classList.remove("hidden");
+        wFallback.classList.add("hidden");
+      } else {
+        wLogo.classList.add("hidden");
+        wFallback.classList.remove("hidden");
+      }
+
+      document.getElementById("wallet-brand-title").textContent = s ? s.comercio_nombre : "Club Aliado";
+      document.getElementById("wallet-brand-sub").textContent = s ? ("MODO " + s.modo_acumulacion + " · VIP") : "TARJETA DE RED";
+
+      // Métrica superior derecha
+      if (s) {
+        if (s.modo_acumulacion === "SELLOS") {
+          document.getElementById("wallet-metric-label").textContent = "SELLOS";
+          document.getElementById("wallet-metric-value").textContent = `${s.puntos_actuales}/${s.puntos_meta}`;
+        } else if (s.modo_acumulacion === "CASHBACK") {
+          document.getElementById("wallet-metric-label").textContent = "SALDO";
+          document.getElementById("wallet-metric-value").textContent = "$" + Number(s.puntos_actuales).toFixed(2);
+        } else {
+          document.getElementById("wallet-metric-label").textContent = "PUNTOS";
+          document.getElementById("wallet-metric-value").textContent = s.puntos_actuales;
+        }
+      } else {
+        document.getElementById("wallet-metric-label").textContent = "ESTADO";
+        document.getElementById("wallet-metric-value").textContent = "ACTIVO";
+      }
+
+      // Zona central visual
+      const stage = document.getElementById("wallet-stage");
+      if (s) {
+        stage.innerHTML = construirStageVisualHTML(s, claro ? "#0F172A" : color);
+      } else {
+        stage.innerHTML = `<p class="text-xs text-slate-600 text-center py-2">Muestra este QR en cualquier comercio aliado para empezar a sumar beneficios.</p>`;
+      }
+
+      // Pie del pase: Nombre + Próxima recompensa
+      document.getElementById("cli-nombre").textContent = cliente.nombre;
+      document.getElementById("cli-id").textContent = cliente.cliente_id;
+
+      if (s) {
+        const restantes = Math.max(0, Number((s.puntos_meta - s.puntos_actuales).toFixed(2)));
+        document.getElementById("wallet-next-label").textContent = restantes === 0 ? "PREMIO LISTO" : "PARA CORTESÍA";
+        document.getElementById("wallet-next-value").textContent = restantes === 0
+          ? "¡Canjeable!"
+          : formatearUnidad(restantes, s.modo_acumulacion);
+        document.getElementById("wallet-next-prize").textContent = s.premio_meta;
+      } else {
+        document.getElementById("wallet-next-label").textContent = "RED ALIADA";
+        document.getElementById("wallet-next-value").textContent = "Multi-marca";
+        document.getElementById("wallet-next-prize").textContent = "1 solo QR";
+      }
+
+      // Badges de racha o cumpleaños
+      const badgesBox = document.getElementById("wallet-badges");
+      badgesBox.innerHTML = "";
+      if (s && s.cumple_disponible) {
+        badgesBox.innerHTML += `
+          <div class="bg-fuchsia-500 text-white rounded-xl px-3 py-2 text-xs font-bold text-center shadow-sm">
+            🎂 ¡Mes de cumpleaños! Regalo disponible en caja: ${s.premio_cumple}
+          </div>`;
+      }
+      if (s && s.racha_activa) {
+        const bTxt = s.descuento_racha_pct > 0 ? `${s.descuento_racha_pct}% desc. en caja` : `acumulas DOBLE (x2)`;
+        badgesBox.innerHTML += `
+          <div class="bg-amber-400 text-slate-950 rounded-xl px-3 py-2 text-xs font-bold text-center shadow-sm">
+            🔥 Racha activa (${s.dias_restantes_racha}d restantes): ${bTxt}
+          </div>`;
+      }
+
+      // Enlace de Google Maps si tiene ubicación
+      const mapsSlot = document.getElementById("wallet-maps-slot");
+      mapsSlot.innerHTML = "";
+      if (s) {
+        const tieneCoords = s.latitud !== null && s.longitud !== null && !isNaN(s.latitud) && !isNaN(s.longitud);
+        const mapsUrl = tieneCoords
+          ? `https://www.google.com/maps/search/?api=1&query=${s.latitud},${s.longitud}`
+          : (s.direccion ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.direccion)}` : "");
+        if (mapsUrl) {
+          mapsSlot.innerHTML = `
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-semibold transition truncate max-w-full">
+              📍 Cómo llegar ↗
+            </a>`;
+        }
+      }
+    }
+
+    function crearTarjetaSaldoHTML(s) {
       const pct = Math.min(100, Math.round((s.puntos_actuales / (s.puntos_meta || 1)) * 100));
       const listoCanje = s.puntos_actuales >= s.puntos_meta;
       const beneficioRacha = s.descuento_racha_pct > 0
@@ -626,7 +925,7 @@
 
       const cumpleHTML = s.cumple_disponible
         ? `<div class="mt-2.5 bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-900 rounded-xl px-3 py-2 text-xs font-bold">
-             🎂 ¡Feliz mes de cumpleaños! Regalo disponible en caja: ${s.premio_cumple}
+             🎂 ¡Feliz mes de cumpleaños! Regalo disponible: ${s.premio_cumple}
            </div>`
         : "";
 
@@ -666,11 +965,7 @@
         : `<div class="w-3 h-10 rounded-full shrink-0" style="background:${s.color_hex || '#1E293B'}"></div>`;
 
       const card = document.createElement("div");
-      card.className = esProtagonista
-        ? "bg-white rounded-2xl p-4 shadow-md border-2"
-        : "bg-white rounded-2xl p-4 shadow-sm border border-slate-200";
-      if (esProtagonista) card.style.borderColor = s.color_hex || "#1E293B";
-
+      card.className = "bg-white rounded-2xl p-4 shadow-sm border border-slate-200";
       card.innerHTML = `
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -680,7 +975,9 @@
               <p class="text-xs text-slate-500">Premio: <strong class="text-slate-700">${s.premio_meta}</strong></p>
             </div>
           </div>
-          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">${s.modo_acumulacion}</span>
+          <a href="?comercio=${s.comercio_id}" class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
+            Ver pase ↗
+          </a>
         </div>
 
         <div class="mt-3">
@@ -724,50 +1021,30 @@
       clienteActual = data;
       document.getElementById("cliente-auth").classList.add("hidden");
       document.getElementById("cliente-panel").classList.remove("hidden");
-
-      document.getElementById("cli-nombre").textContent = data.cliente.nombre;
-      document.getElementById("cli-id").textContent = data.cliente.cliente_id;
       document.getElementById("cli-cod-ref").textContent = data.cliente.codigo_referido;
 
-      const qrBox = document.getElementById("qr-code");
-      qrBox.innerHTML = "";
-      new QRCode(qrBox, {
-        text: data.cliente.cliente_id,
-        width: 185,
-        height: 185,
-        colorDark: "#0F172A",
-        colorLight: "#FFFFFF",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
       const saldos = enriquecerYOrdenarPorCercania(data.saldos || []);
-      const wrapProt = document.getElementById("wrap-protagonista");
       const wrapSec = document.getElementById("wrap-aliados-secundarios");
       const wrapGen = document.getElementById("wrap-todos-general");
 
       if (comercioContexto) {
-        const prot = saldos.find(s => s.comercio_id === comercioContexto.comercio_id);
+        const prot = saldos.find(s => s.comercio_id === comercioContexto.comercio_id) || comercioContexto;
         const otros = saldos.filter(s => s.comercio_id !== comercioContexto.comercio_id);
-        wrapGen.classList.add("hidden");
 
-        if (prot) {
-          wrapProt.classList.remove("hidden");
-          const contProt = document.getElementById("card-protagonista");
-          contProt.innerHTML = "";
-          contProt.appendChild(crearTarjetaSaldoHTML(prot, true));
-        }
+        renderizarPasePrincipalWallet(data.cliente, prot);
+        wrapGen.classList.add("hidden");
 
         if (otros.length > 0) {
           wrapSec.classList.remove("hidden");
           document.getElementById("aliados-count-txt").textContent = `${otros.length} ${otros.length === 1 ? "local aliado" : "locales aliados"} en la red`;
           const contSec = document.getElementById("lista-aliados-secundarios");
           contSec.innerHTML = "";
-          otros.forEach(s => contSec.appendChild(crearTarjetaSaldoHTML(s, false)));
+          otros.forEach(s => contSec.appendChild(crearTarjetaSaldoHTML(s)));
         } else {
           wrapSec.classList.add("hidden");
         }
       } else {
-        wrapProt.classList.add("hidden");
+        renderizarPasePrincipalWallet(data.cliente, null);
         wrapSec.classList.add("hidden");
         wrapGen.classList.remove("hidden");
 
@@ -776,9 +1053,21 @@
         if (saldos.length === 0) {
           lista.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Aún no hay comercios aliados configurados.</p>';
         } else {
-          saldos.forEach(s => lista.appendChild(crearTarjetaSaldoHTML(s, false)));
+          saldos.forEach(s => lista.appendChild(crearTarjetaSaldoHTML(s)));
         }
       }
+
+      // Generar QR dentro del pase principal
+      const qrBox = document.getElementById("qr-code");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: data.cliente.cliente_id,
+        width: 175,
+        height: 175,
+        colorDark: "#0F172A",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
 
     function cerrarSesionCliente() {
@@ -811,6 +1100,9 @@
       });
     }
 
+    // ==========================================
+    // LÓGICA VISTA COMERCIO / CAJERO
+    // ==========================================
     async function loginComercio(e) {
       e.preventDefault();
       setLoading("btn-login-com", true);
@@ -960,7 +1252,6 @@
       document.getElementById("cc-saldo").textContent = formatearUnidad(saldoCom.puntos_actuales, comercioActual.modo_acumulacion);
       document.getElementById("cc-meta").textContent = `${formatearUnidad(comercioActual.puntos_meta, comercioActual.modo_acumulacion)} (${comercioActual.premio_meta})`;
 
-      // Alerta cumpleaños
       const wrapCumple = document.getElementById("cc-alerta-cumple");
       const txtCumple = document.getElementById("cc-cumple-texto");
       const btnCumple = document.getElementById("btn-canjear-cumple");
