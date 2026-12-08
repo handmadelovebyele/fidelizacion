@@ -8,11 +8,8 @@
   <meta name="theme-color" content="#0F172A" />
   <title>Club de Fidelización</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- QR Generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- HTML5 QR Scanner -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
@@ -40,10 +37,8 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen pb-10">
 
-  <!-- Toast de Notificaciones -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
 
-  <!-- Barra Superior Dinámica -->
   <header id="app-header" class="bg-slate-900 text-white sticky top-0 z-40 shadow-md transition-colors duration-300">
     <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -53,25 +48,28 @@
         </div>
         <span id="brand-name" class="font-bold tracking-tight text-base truncate">Club Aliado</span>
       </div>
-      <div class="flex bg-black/25 rounded-lg p-1 text-xs font-medium shrink-0">
-        <button id="nav-cliente" onclick="cambiarVista('cliente')" class="px-3 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition">
-          Cliente
-        </button>
-        <button id="nav-comercio" onclick="cambiarVista('comercio')" class="px-3 py-1.5 rounded-md text-white/80 hover:text-white transition">
-          Comercio
-        </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex bg-black/25 rounded-lg p-1 text-xs font-medium">
+          <button id="nav-cliente" onclick="cambiarVista('cliente')" class="px-2.5 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition">
+            Cliente
+          </button>
+          <button id="nav-comercio" onclick="cambiarVista('comercio')" class="px-2.5 py-1.5 rounded-md text-white/80 hover:text-white transition">
+            Comercio
+          </button>
+        </div>
+        <a id="link-admin-panel" href="admin.html" title="Panel Dueño"
+          class="bg-white/15 hover:bg-white/25 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          ⚙
+        </a>
       </div>
     </div>
   </header>
 
   <main class="max-w-md mx-auto px-4 pt-5">
 
-    <!-- ========================================== -->
-    <!-- VISTA 1: CLIENTE                           -->
-    <!-- ========================================== -->
+    <!-- VISTA 1: CLIENTE -->
     <section id="vista-cliente">
 
-      <!-- Auth Cliente (Ingreso / Registro) -->
       <div id="cliente-auth" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div id="auth-brand-banner" class="hidden mb-4 flex items-center gap-3 pb-4 border-b border-slate-100">
           <img id="auth-logo" src="" alt="Logo" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
@@ -93,7 +91,6 @@
           </button>
         </div>
 
-        <!-- Formulario Registro -->
         <form id="form-registro" onsubmit="registrarCliente(event)" class="mt-4 space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre y Apellido *</label>
@@ -104,6 +101,11 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp *</label>
             <input type="tel" id="reg-whatsapp" required placeholder="Ej. 0991234567"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de cumpleaños (para regalo anual)</label>
+            <input type="date" id="reg-cumple"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Cédula (opcional)</label>
@@ -121,7 +123,6 @@
           </button>
         </form>
 
-        <!-- Formulario Ingreso -->
         <form id="form-ingreso" onsubmit="ingresarCliente(event)" class="mt-4 space-y-3 hidden">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tu WhatsApp o Cédula *</label>
@@ -135,10 +136,8 @@
         </form>
       </div>
 
-      <!-- Panel Cliente Autenticado -->
       <div id="cliente-panel" class="hidden space-y-4">
 
-        <!-- Tarjeta QR Principal (Personalizada con color del comercio) -->
         <div id="cli-pass-card" class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg transition-colors duration-300">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -169,7 +168,6 @@
           </div>
         </div>
 
-        <!-- Comercio Protagonista (Solo visible en Modo Híbrido cuando viene ?comercio=...) -->
         <div id="wrap-protagonista" class="hidden">
           <div class="flex items-center justify-between mb-2 px-1">
             <h3 class="text-sm font-bold text-slate-800">Tu progreso aquí</h3>
@@ -178,7 +176,6 @@
           <div id="card-protagonista"></div>
         </div>
 
-        <!-- Bloque Viral: Invita y Gana -->
         <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -197,7 +194,6 @@
           </div>
         </div>
 
-        <!-- Sección Secundaria Colapsable: Otros Comercios Aliados (Modo Híbrido) -->
         <div id="wrap-aliados-secundarios" class="hidden">
           <button onclick="toggleAliados()" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between text-left shadow-sm hover:bg-slate-50 transition">
             <div>
@@ -218,7 +214,6 @@
           </div>
         </div>
 
-        <!-- Listado General (cuando se entra sin ?comercio=...) -->
         <div id="wrap-todos-general" class="hidden">
           <div class="flex items-center justify-between mb-2.5 px-1 gap-2">
             <h3 class="text-sm font-bold text-slate-800">Comercios aliados</h3>
@@ -233,12 +228,9 @@
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- VISTA 2: COMERCIO / CAJERO                 -->
-    <!-- ========================================== -->
+    <!-- VISTA 2: COMERCIO / CAJERO -->
     <section id="vista-comercio" class="hidden">
 
-      <!-- Login de Cajero -->
       <div id="comercio-auth" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <h1 class="text-xl font-bold text-slate-900">Modo Mostrador (Cajero)</h1>
         <p class="text-sm text-slate-500 mt-1">Ingresa con el ID y PIN de tu comercio para escanear clientes y acreditar compras.</p>
@@ -261,10 +253,8 @@
         </form>
       </div>
 
-      <!-- Panel Activo de Cajero -->
       <div id="comercio-panel" class="hidden space-y-4">
 
-        <!-- Cabecera Comercio -->
         <div id="com-header" class="rounded-2xl p-4 text-white shadow-sm flex items-center justify-between bg-slate-900">
           <div class="flex items-center gap-3 min-w-0">
             <img id="com-panel-logo" src="" alt="Logo" class="hidden w-11 h-11 rounded-xl object-cover bg-white border border-white/20 shrink-0" />
@@ -279,14 +269,12 @@
           </button>
         </div>
 
-        <!-- Escáner QR + Búsqueda Manual -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
           <button id="btn-toggle-scan" onclick="toggleScanner()"
             class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
             📷 Escanear QR del Cliente
           </button>
 
-          <!-- Contenedor de Cámara -->
           <div id="qr-reader-wrap" class="hidden">
             <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-200"></div>
             <button onclick="detenerScanner()" class="w-full mt-2 py-2 text-xs font-semibold text-rose-600 bg-rose-50 rounded-lg">
@@ -310,7 +298,6 @@
           </form>
         </div>
 
-        <!-- Tarjeta del Cliente Escaneado / Encontrado -->
         <div id="cajero-cliente-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
           <div class="flex items-start justify-between border-b border-slate-100 pb-3">
             <div>
@@ -323,10 +310,18 @@
             </button>
           </div>
 
-          <!-- Alerta de Racha Activa -->
+          <!-- Alerta Cumpleaños -->
+          <div id="cc-alerta-cumple" class="hidden rounded-xl p-3 bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-950 space-y-2">
+            <p id="cc-cumple-texto" class="text-xs font-bold"></p>
+            <button type="button" id="btn-canjear-cumple" onclick="canjearCumpleCajero()"
+              class="hidden w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+              🎂 Entregar Regalo de Cumpleaños
+            </button>
+          </div>
+
+          <!-- Alerta Racha -->
           <div id="cc-alerta-racha" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
 
-          <!-- Resumen de Saldo Actual -->
           <div class="grid grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div>
               <p class="text-[11px] text-slate-500">Saldo actual</p>
@@ -338,7 +333,6 @@
             </div>
           </div>
 
-          <!-- Formulario Acreditar Compra -->
           <form onsubmit="registrarCompraCajero(event)" class="space-y-3 pt-1">
             <div id="campo-sellos" class="hidden">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Cantidad de sellos / consumos</label>
@@ -362,7 +356,6 @@
             </button>
           </form>
 
-          <!-- Botón Canje de Premio -->
           <div id="wrap-canje" class="hidden pt-2 border-t border-slate-100">
             <button id="btn-canjear" onclick="canjearPremioCajero()"
               class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
@@ -377,12 +370,8 @@
   </main>
 
   <script>
-    // ==========================================
-    // CONFIGURACIÓN DE API (GOOGLE APPS SCRIPT)
-    // ==========================================
     const API_URL = "https://script.google.com/macros/s/AKfycbz2svYe--oFebzsrtKQZSg6jnyN7XVWe-yv0nQ2XoC1ypS-5XzUdcOq5gtGl25khtm5/exec";
 
-    // Estado en memoria
     let comercioContexto = null;
     let clienteActual = null;
     let comercioActual = null;
@@ -390,11 +379,8 @@
     let clienteEscaneado = null;
     let html5QrCode = null;
     let scannerActivo = false;
-    let ubicacionUsuario = null; // { lat, lng }
+    let ubicacionUsuario = null;
 
-    // ==========================================
-    // UTILIDADES GENERALES Y GEOLOCALIZACIÓN
-    // ==========================================
     async function llamarAPI(payload) {
       const resp = await fetch(API_URL, {
         method: "POST",
@@ -433,7 +419,6 @@
       return valor + " pts";
     }
 
-    // Fórmula de Haversine para distancia en km
     function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -451,30 +436,19 @@
     }
 
     function activarUbicacion() {
-      if (!navigator.geolocation) {
-        mostrarToast("Tu navegador no soporta geolocalización.", "error");
-        return;
-      }
+      if (!navigator.geolocation) return mostrarToast("Tu navegador no soporta geolocalización.", "error");
       mostrarToast("Obteniendo tu ubicación...", "info");
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          ubicacionUsuario = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-          };
+          ubicacionUsuario = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           mostrarToast("Comercios ordenados por cercanía 📍");
           if (clienteActual) renderPanelCliente(clienteActual);
         },
-        () => {
-          mostrarToast("Permiso de ubicación denegado. Actívalo en tu navegador.", "error");
-        },
+        () => mostrarToast("Permiso de ubicación denegado.", "error"),
         { enableHighAccuracy: true, timeout: 8000 }
       );
     }
 
-    // ==========================================
-    // PERSONALIZACIÓN DINÁMICA POR COMERCIO
-    // ==========================================
     async function cargarBrandingComercio(comercioId) {
       try {
         const res = await llamarAPI({ accion: "obtener_comercio", comercio_id: comercioId });
@@ -482,9 +456,10 @@
           comercioContexto = res.comercio;
           aplicarBrandingVisual(res.comercio);
           document.getElementById("com-id-input").value = res.comercio.comercio_id;
+          document.getElementById("link-admin-panel").href = `admin.html?comercio=${res.comercio.comercio_id}`;
         }
       } catch (err) {
-        console.warn("No se pudo cargar branding del comercio:", err);
+        console.warn("No se pudo cargar branding:", err);
       }
     }
 
@@ -523,9 +498,6 @@
       }
     }
 
-    // ==========================================
-    // NAVEGACIÓN ENTRE VISTAS
-    // ==========================================
     function cambiarVista(vista) {
       detenerScanner();
       const vCli = document.getElementById("vista-cliente");
@@ -536,13 +508,13 @@
       if (vista === "cliente") {
         vCli.classList.remove("hidden");
         vCom.classList.add("hidden");
-        nCli.className = "px-3 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition";
-        nCom.className = "px-3 py-1.5 rounded-md text-white/80 hover:text-white transition";
+        nCli.className = "px-2.5 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition";
+        nCom.className = "px-2.5 py-1.5 rounded-md text-white/80 hover:text-white transition";
       } else {
         vCli.classList.add("hidden");
         vCom.classList.remove("hidden");
-        nCom.className = "px-3 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition";
-        nCli.className = "px-3 py-1.5 rounded-md text-white/80 hover:text-white transition";
+        nCom.className = "px-2.5 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition";
+        nCli.className = "px-2.5 py-1.5 rounded-md text-white/80 hover:text-white transition";
       }
     }
 
@@ -572,9 +544,6 @@
       chev.style.transform = oculto ? "rotate(0deg)" : "rotate(180deg)";
     }
 
-    // ==========================================
-    // LÓGICA VISTA CLIENTE
-    // ==========================================
     async function registrarCliente(e) {
       e.preventDefault();
       setLoading("btn-registro", true);
@@ -583,6 +552,7 @@
           accion: "registrar_cliente",
           nombre: document.getElementById("reg-nombre").value.trim(),
           whatsapp: document.getElementById("reg-whatsapp").value.trim(),
+          fecha_nacimiento: document.getElementById("reg-cumple").value.trim(),
           cedula: document.getElementById("reg-cedula").value.trim(),
           referido_por: document.getElementById("reg-referido").value.trim().toUpperCase()
         });
@@ -654,7 +624,12 @@
              Compra y vuelve pronto para activar racha (${beneficioRacha}).
            </div>`;
 
-      // Bloque de ubicación + botón Google Maps
+      const cumpleHTML = s.cumple_disponible
+        ? `<div class="mt-2.5 bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-900 rounded-xl px-3 py-2 text-xs font-bold">
+             🎂 ¡Feliz mes de cumpleaños! Regalo disponible en caja: ${s.premio_cumple}
+           </div>`
+        : "";
+
       let ubicacionHTML = "";
       const tieneCoords = s.latitud !== null && s.longitud !== null && !isNaN(s.latitud) && !isNaN(s.longitud);
       const mapsUrl = tieneCoords
@@ -719,6 +694,7 @@
         </div>
 
         ${listoCanje ? `<div class="mt-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold text-center">🎉 ¡Premio disponible! Pide tu canje en caja</div>` : ""}
+        ${cumpleHTML}
         ${rachaHTML}
         ${ubicacionHTML}
       `;
@@ -753,7 +729,6 @@
       document.getElementById("cli-id").textContent = data.cliente.cliente_id;
       document.getElementById("cli-cod-ref").textContent = data.cliente.codigo_referido;
 
-      // Generar QR
       const qrBox = document.getElementById("qr-code");
       qrBox.innerHTML = "";
       new QRCode(qrBox, {
@@ -773,7 +748,6 @@
       if (comercioContexto) {
         const prot = saldos.find(s => s.comercio_id === comercioContexto.comercio_id);
         const otros = saldos.filter(s => s.comercio_id !== comercioContexto.comercio_id);
-
         wrapGen.classList.add("hidden");
 
         if (prot) {
@@ -837,9 +811,6 @@
       });
     }
 
-    // ==========================================
-    // LÓGICA VISTA COMERCIO / CAJERO
-    // ==========================================
     async function loginComercio(e) {
       e.preventDefault();
       setLoading("btn-login-com", true);
@@ -976,7 +947,11 @@
       const saldoCom = data.saldos.find(s => s.comercio_id === comercioActual.comercio_id) || {
         puntos_actuales: 0,
         visitas_totales: 0,
-        racha_activa: false
+        racha_activa: false,
+        es_cumple_mes: false,
+        cumple_disponible: false,
+        cumple_ya_canjeado: false,
+        premio_cumple: ""
       };
 
       document.getElementById("cajero-cliente-card").classList.remove("hidden");
@@ -984,6 +959,28 @@
       document.getElementById("cc-datos").textContent = `${data.cliente.cliente_id} · WhatsApp: ${data.cliente.whatsapp} · Visitas: ${saldoCom.visitas_totales}`;
       document.getElementById("cc-saldo").textContent = formatearUnidad(saldoCom.puntos_actuales, comercioActual.modo_acumulacion);
       document.getElementById("cc-meta").textContent = `${formatearUnidad(comercioActual.puntos_meta, comercioActual.modo_acumulacion)} (${comercioActual.premio_meta})`;
+
+      // Alerta cumpleaños
+      const wrapCumple = document.getElementById("cc-alerta-cumple");
+      const txtCumple = document.getElementById("cc-cumple-texto");
+      const btnCumple = document.getElementById("btn-canjear-cumple");
+
+      if (saldoCom.es_cumple_mes) {
+        wrapCumple.classList.remove("hidden");
+        if (saldoCom.cumple_disponible) {
+          txtCumple.textContent = `🎂 CUMPLEAÑERO DEL MES (${data.cliente.fecha_nacimiento}): Validar cédula y entregar "${saldoCom.premio_cumple}".`;
+          btnCumple.classList.remove("hidden");
+        } else if (saldoCom.cumple_ya_canjeado) {
+          txtCumple.textContent = `🎂 Cumpleañero del mes: Ya canjeó su regalo este año.`;
+          btnCumple.classList.add("hidden");
+        } else {
+          txtCumple.textContent = `🎂 Cumpleañero del mes (${data.cliente.fecha_nacimiento}).`;
+          btnCumple.classList.add("hidden");
+        }
+      } else {
+        wrapCumple.classList.add("hidden");
+        btnCumple.classList.add("hidden");
+      }
 
       const alerta = document.getElementById("cc-alerta-racha");
       if (saldoCom.racha_activa) {
@@ -1077,9 +1074,31 @@
       }
     }
 
-    // ==========================================
-    // INICIALIZACIÓN
-    // ==========================================
+    async function canjearCumpleCajero() {
+      if (!clienteEscaneado) return;
+      if (!confirm(`¿Confirmas entregar el regalo de cumpleaños a ${clienteEscaneado.nombre}?`)) return;
+
+      setLoading("btn-canjear-cumple", true);
+      try {
+        const res = await llamarAPI({
+          accion: "canjear_cumple",
+          comercio_id: comercioActual.comercio_id,
+          pin_cajero: pinActual,
+          cliente_id: clienteEscaneado.cliente_id
+        });
+        if (res.status === "ok") {
+          mostrarToast("🎂 " + res.mensaje);
+          await consultarClienteParaCajero(clienteEscaneado.cliente_id);
+        } else {
+          mostrarToast(res.mensaje || "No se pudo registrar el regalo", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error al registrar regalo de cumpleaños", "error");
+      } finally {
+        setLoading("btn-canjear-cumple", false, "🎂 Entregar Regalo de Cumpleaños");
+      }
+    }
+
     window.addEventListener("DOMContentLoaded", async () => {
       const params = new URLSearchParams(window.location.search);
 
