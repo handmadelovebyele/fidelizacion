@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Club de Fidelización</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QR Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- HTML5 QR Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #qr-code img, #qr-code canvas {
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-10">
+
+  <!-- Toast de Notificaciones -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
+
+  <!-- Barra Superior Dinámica -->
+  <header id="app-header" class="bg-slate-900 text-white sticky top-0 z-40 shadow-md transition-colors duration-300">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="brand-logo" src="" alt="Logo" class="hidden w-8 h-8 rounded-lg object-cover bg-white shrink-0 border border-white/20" />
+        <div id="brand-icon-fallback" class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center font-bold text-white text-sm shrink-0">
+          ★
+        </div>
+        <span id="brand-name" class="font-bold tracking-tight text-base truncate">Club Aliado</span>
+      </div>
+      <div class="flex bg-black/25 rounded-lg p-1 text-xs font-medium shrink-0">
+        <button id="nav-cliente" onclick="cambiarVista('cliente')" class="px-3 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition">
+          Cliente
+        </button>
+        <button id="nav-comercio" onclick="cambiarVista('comercio')" class="px-3 py-1.5 rounded-md text-white/80 hover:text-white transition">
+          Comercio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-5">
+
+    <!-- ========================================== -->
+    <!-- VISTA 1: CLIENTE                           -->
+    <!-- ========================================== -->
+    <section id="vista-cliente">
+
+      <!-- Auth Cliente (Ingreso / Registro) -->
+      <div id="cliente-auth" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div id="auth-brand-banner" class="hidden mb-4 flex items-center gap-3 pb-4 border-b border-slate-100">
+          <img id="auth-logo" src="" alt="Logo" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
+          <div>
+            <span id="auth-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Club VIP</span>
+            <h2 id="auth-comercio-nombre" class="text-lg font-bold text-slate-900 leading-tight mt-0.5">--</h2>
+          </div>
+        </div>
+
+        <h1 id="auth-titulo" class="text-xl font-bold text-slate-900">Tu tarjeta única de beneficios</h1>
+        <p id="auth-subtitulo" class="text-sm text-slate-500 mt-1">Acumula sellos, puntos o cashback en comercios aliados sin descargar nada.</p>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mt-5 text-sm font-medium">
+          <button id="tab-registro" onclick="toggleAuthTab('registro')" class="py-2 rounded-lg bg-white shadow-sm text-slate-900">
+            Crear tarjeta
+          </button>
+          <button id="tab-ingreso" onclick="toggleAuthTab('ingreso')" class="py-2 rounded-lg text-slate-500">
+            Ya tengo cuenta
+          </button>
+        </div>
+
+        <!-- Formulario Registro -->
+        <form id="form-registro" onsubmit="registrarCliente(event)" class="mt-4 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre y Apellido *</label>
+            <input type="text" id="reg-nombre" required placeholder="Ej. María Pérez"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp *</label>
+            <input type="tel" id="reg-whatsapp" required placeholder="Ej. 0991234567"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cédula (opcional)</label>
+            <input type="text" id="reg-cedula" placeholder="Ej. 0912345678"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Código de amigo (opcional)</label>
+            <input type="text" id="reg-referido" placeholder="Ej. REF-ABC123"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="btn-registro"
+            class="w-full mt-2 bg-slate-900 hover:opacity-90 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+            Obtener mi Tarjeta QR
+          </button>
+        </form>
+
+        <!-- Formulario Ingreso -->
+        <form id="form-ingreso" onsubmit="ingresarCliente(event)" class="mt-4 space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tu WhatsApp o Cédula *</label>
+            <input type="text" id="login-busqueda" required placeholder="Ej. 0991234567"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="btn-ingreso"
+            class="w-full mt-2 bg-slate-900 hover:opacity-90 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+            Abrir mi Tarjeta
+          </button>
+        </form>
+      </div>
+
+      <!-- Panel Cliente Autenticado -->
+      <div id="cliente-panel" class="hidden space-y-4">
+
+        <!-- Tarjeta QR Principal (Personalizada con color del comercio) -->
+        <div id="cli-pass-card" class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg transition-colors duration-300">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="pass-logo" src="" alt="Logo" class="hidden w-11 h-11 rounded-xl object-cover bg-white border border-white/20 shrink-0" />
+              <div class="min-w-0">
+                <p id="pass-label" class="text-[11px] uppercase tracking-wider text-white/75 font-semibold truncate">Pase de Cliente</p>
+                <h2 id="cli-nombre" class="text-xl font-bold mt-0.5 truncate">--</h2>
+                <p id="cli-id" class="text-xs text-white/70 font-mono mt-0.5">--</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="refrescarCliente()" title="Actualizar saldos"
+                class="bg-white/15 hover:bg-white/25 p-2 rounded-xl text-xs transition">
+                ↻
+              </button>
+              <button onclick="cerrarSesionCliente()" title="Cerrar sesión"
+                class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl text-xs transition">
+                Salir
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-5 bg-white p-4 rounded-2xl flex flex-col items-center">
+            <div id="qr-code"></div>
+            <p class="text-[11px] text-slate-500 mt-2.5 font-medium text-center">
+              Muestra este QR en caja para sumar beneficios, activar rachas o canjear premios
+            </p>
+          </div>
+        </div>
+
+        <!-- Comercio Protagonista (Solo visible en Modo Híbrido cuando viene ?comercio=...) -->
+        <div id="wrap-protagonista" class="hidden">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <h3 class="text-sm font-bold text-slate-800">Tu progreso aquí</h3>
+            <span class="text-xs text-slate-500">En vivo</span>
+          </div>
+          <div id="card-protagonista"></div>
+        </div>
+
+        <!-- Bloque Viral: Invita y Gana -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wide text-indigo-700">Invita y Gana</p>
+              <p class="text-xs text-slate-600 mt-0.5">Comparte tu enlace. Cuando tu amigo haga su primera compra, ambos ganan bono.</p>
+            </div>
+            <span id="cli-cod-ref" class="shrink-0 bg-white border border-indigo-200 px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-indigo-700">--</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <button onclick="compartirWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+              Enviar por WhatsApp
+            </button>
+            <button onclick="copiarReferido()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold py-2.5 rounded-xl transition">
+              Copiar enlace
+            </button>
+          </div>
+        </div>
+
+        <!-- Sección Secundaria Colapsable: Otros Comercios Aliados (Modo Híbrido) -->
+        <div id="wrap-aliados-secundarios" class="hidden">
+          <button onclick="toggleAliados()" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between text-left shadow-sm hover:bg-slate-50 transition">
+            <div>
+              <p class="text-sm font-bold text-slate-800">Otros locales donde también sirve tu QR</p>
+              <p id="aliados-count-txt" class="text-xs text-slate-500 mt-0.5">Explora beneficios de la red aliada</p>
+            </div>
+            <span id="aliados-chevron" class="text-slate-400 font-bold text-lg transition-transform">▾</span>
+          </button>
+          <div id="lista-aliados-secundarios" class="hidden space-y-3 mt-3"></div>
+        </div>
+
+        <!-- Listado General (cuando se entra sin ?comercio=...) -->
+        <div id="wrap-todos-general" class="hidden">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h3 class="text-sm font-bold text-slate-800">Tus beneficios en comercios aliados</h3>
+            <span class="text-xs text-slate-500">En vivo</span>
+          </div>
+          <div id="lista-saldos-general" class="space-y-3"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA 2: COMERCIO / CAJERO                 -->
+    <!-- ========================================== -->
+    <section id="vista-comercio" class="hidden">
+
+      <!-- Login de Cajero -->
+      <div id="comercio-auth" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h1 class="text-xl font-bold text-slate-900">Modo Mostrador (Cajero)</h1>
+        <p class="text-sm text-slate-500 mt-1">Ingresa con el ID y PIN de tu comercio para escanear clientes y acreditar compras.</p>
+
+        <form onsubmit="loginComercio(event)" class="mt-4 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ID de Comercio</label>
+            <input type="text" id="com-id-input" required placeholder="Ej. COM01"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN de Cajero</label>
+            <input type="password" inputmode="numeric" id="com-pin-input" required placeholder="••••"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <button type="submit" id="btn-login-com"
+            class="w-full mt-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+            Ingresar al Mostrador
+          </button>
+        </form>
+      </div>
+
+      <!-- Panel Activo de Cajero -->
+      <div id="comercio-panel" class="hidden space-y-4">
+
+        <!-- Cabecera Comercio -->
+        <div id="com-header" class="rounded-2xl p-4 text-white shadow-sm flex items-center justify-between bg-slate-900">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="com-panel-logo" src="" alt="Logo" class="hidden w-11 h-11 rounded-xl object-cover bg-white border border-white/20 shrink-0" />
+            <div class="min-w-0">
+              <span id="com-modo-badge" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">--</span>
+              <h2 id="com-nombre" class="text-lg font-bold mt-1 truncate">--</h2>
+              <p id="com-regla-txt" class="text-xs text-white/80 mt-0.5">--</p>
+            </div>
+          </div>
+          <button onclick="cerrarSesionComercio()" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl text-xs font-medium shrink-0">
+            Salir
+          </button>
+        </div>
+
+        <!-- Escáner QR + Búsqueda Manual -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <button id="btn-toggle-scan" onclick="toggleScanner()"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+            📷 Escanear QR del Cliente
+          </button>
+
+          <!-- Contenedor de Cámara -->
+          <div id="qr-reader-wrap" class="hidden">
+            <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-200"></div>
+            <button onclick="detenerScanner()" class="w-full mt-2 py-2 text-xs font-semibold text-rose-600 bg-rose-50 rounded-lg">
+              Cerrar cámara
+            </button>
+          </div>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="flex-shrink mx-3 text-xs text-slate-400">o buscar manualmente</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+
+          <form onsubmit="buscarClienteCajero(event)" class="flex gap-2">
+            <input type="text" id="cajero-busqueda" required placeholder="WhatsApp, Cédula o CLI-..."
+              class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" id="btn-buscar-cli"
+              class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800">
+              Buscar
+            </button>
+          </form>
+        </div>
+
+        <!-- Tarjeta del Cliente Escaneado / Encontrado -->
+        <div id="cajero-cliente-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+            <div>
+              <p class="text-xs text-slate-400 font-semibold uppercase">Cliente verificado</p>
+              <h3 id="cc-nombre" class="text-lg font-bold text-slate-900">--</h3>
+              <p id="cc-datos" class="text-xs text-slate-500">--</p>
+            </div>
+            <button onclick="limpiarClienteCajero()" class="text-xs text-slate-400 hover:text-slate-700 font-medium">
+              ✕ Limpiar
+            </button>
+          </div>
+
+          <!-- Alerta de Racha Activa -->
+          <div id="cc-alerta-racha" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+
+          <!-- Resumen de Saldo Actual -->
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div>
+              <p class="text-[11px] text-slate-500">Saldo actual</p>
+              <p id="cc-saldo" class="text-xl font-extrabold text-slate-900">--</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-500">Meta para premio</p>
+              <p id="cc-meta" class="text-sm font-bold text-slate-700 mt-1">--</p>
+            </div>
+          </div>
+
+          <!-- Formulario Acreditar Compra -->
+          <form onsubmit="registrarCompraCajero(event)" class="space-y-3 pt-1">
+            <div id="campo-sellos" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cantidad de sellos / consumos</label>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="ajustarCantidad(-1)" class="w-11 h-11 rounded-xl bg-slate-100 font-bold text-lg hover:bg-slate-200">−</button>
+                <input type="number" id="input-cantidad" value="1" min="1"
+                  class="flex-1 text-center font-bold text-lg py-2 rounded-xl border border-slate-300" />
+                <button type="button" onclick="ajustarCantidad(1)" class="w-11 h-11 rounded-xl bg-slate-100 font-bold text-lg hover:bg-slate-200">+</button>
+              </div>
+            </div>
+
+            <div id="campo-monto">
+              <label id="label-monto" class="block text-xs font-semibold text-slate-700 mb-1">Monto de la factura ($ USD)</label>
+              <input type="number" step="0.01" min="0" id="input-monto" placeholder="Ej. 15.50"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <button type="submit" id="btn-registrar-compra"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              ✓ Registrar Compra
+            </button>
+          </form>
+
+          <!-- Botón Canje de Premio -->
+          <div id="wrap-canje" class="hidden pt-2 border-t border-slate-100">
+            <button id="btn-canjear" onclick="canjearPremioCajero()"
+              class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              🎁 Canjear Premio Disponible
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN DE API (GOOGLE APPS SCRIPT)
+    // ==========================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbz2svYe--oFebzsrtKQZSg6jnyN7XVWe-yv0nQ2XoC1ypS-5XzUdcOq5gtGl25khtm5/exec";
+
+    // Estado en memoria
+    let comercioContexto = null; // Comercio protagonista leído de ?comercio=COM01
+    let clienteActual = null;
+    let comercioActual = null;
+    let pinActual = null;
+    let clienteEscaneado = null;
+    let html5QrCode = null;
+    let scannerActivo = false;
+
+    // ==========================================
+    // UTILIDADES GENERALES
+    // ==========================================
+    async function llamarAPI(payload) {
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error("Error de conexión con el servidor");
+      return await resp.json();
+    }
+
+    function mostrarToast(msg, tipo = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white text-center " +
+        (tipo === "error" ? "bg-rose-600" : tipo === "info" ? "bg-amber-600" : "bg-emerald-600");
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function setLoading(btnId, loading, textoOriginal) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = loading;
+      if (loading) {
+        btn.dataset.orig = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner"></span> Procesando...';
+      } else {
+        btn.innerHTML = textoOriginal || btn.dataset.orig || "Continuar";
+      }
+    }
+
+    function formatearUnidad(valor, modo) {
+      if (modo === "CASHBACK") return "$" + Number(valor).toFixed(2);
+      if (modo === "SELLOS") return valor + (Number(valor) === 1 ? " sello" : " sellos");
+      return valor + " pts";
+    }
+
+    // ==========================================
+    // PERSONALIZACIÓN DINÁMICA POR COMERCIO
+    // ==========================================
+    async function cargarBrandingComercio(comercioId) {
+      try {
+        const res = await llamarAPI({ accion: "obtener_comercio", comercio_id: comercioId });
+        if (res.status === "ok" && res.comercio) {
+          comercioContexto = res.comercio;
+          aplicarBrandingVisual(res.comercio);
+          // Prellenar ID en el login de cajero
+          document.getElementById("com-id-input").value = res.comercio.comercio_id;
+        }
+      } catch (err) {
+        console.warn("No se pudo cargar branding del comercio:", err);
+      }
+    }
+
+    function aplicarBrandingVisual(com) {
+      const color = com.color_hex || "#0F172A";
+      document.title = com.nombre + " · Club de Beneficios";
+
+      // Header superior
+      document.getElementById("app-header").style.backgroundColor = color;
+      document.getElementById("brand-name").textContent = com.nombre;
+      if (com.logo_url) {
+        const bLogo = document.getElementById("brand-logo");
+        bLogo.src = com.logo_url;
+        bLogo.classList.remove("hidden");
+        document.getElementById("brand-icon-fallback").classList.add("hidden");
+      }
+
+      // Pantalla de registro/ingreso
+      document.getElementById("auth-brand-banner").classList.remove("hidden");
+      document.getElementById("auth-comercio-nombre").textContent = com.nombre;
+      document.getElementById("auth-badge").textContent = "MODO " + com.modo_acumulacion;
+      if (com.logo_url) {
+        const aLogo = document.getElementById("auth-logo");
+        aLogo.src = com.logo_url;
+        aLogo.classList.remove("hidden");
+      }
+      document.getElementById("auth-titulo").textContent = "Únete al Club de " + com.nombre;
+      document.getElementById("auth-subtitulo").textContent = com.eslogan || `Acumula y gana: ${com.premio_meta}.`;
+      document.getElementById("btn-registro").style.backgroundColor = color;
+      document.getElementById("btn-ingreso").style.backgroundColor = color;
+
+      // Tarjeta QR del cliente
+      document.getElementById("cli-pass-card").style.backgroundColor = color;
+      document.getElementById("pass-label").textContent = "Pase VIP · " + com.nombre;
+      if (com.logo_url) {
+        const pLogo = document.getElementById("pass-logo");
+        pLogo.src = com.logo_url;
+        pLogo.classList.remove("hidden");
+      }
+    }
+
+    // ==========================================
+    // NAVEGACIÓN ENTRE VISTAS
+    // ==========================================
+    function cambiarVista(vista) {
+      detenerScanner();
+      const vCli = document.getElementById("vista-cliente");
+      const vCom = document.getElementById("vista-comercio");
+      const nCli = document.getElementById("nav-cliente");
+      const nCom = document.getElementById("nav-comercio");
+
+      if (vista === "cliente") {
+        vCli.classList.remove("hidden");
+        vCom.classList.add("hidden");
+        nCli.className = "px-3 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition";
+        nCom.className = "px-3 py-1.5 rounded-md text-white/80 hover:text-white transition";
+      } else {
+        vCli.classList.add("hidden");
+        vCom.classList.remove("hidden");
+        nCom.className = "px-3 py-1.5 rounded-md bg-white text-slate-900 font-semibold transition";
+        nCli.className = "px-3 py-1.5 rounded-md text-white/80 hover:text-white transition";
+      }
+    }
+
+    function toggleAuthTab(tab) {
+      const fReg = document.getElementById("form-registro");
+      const fIng = document.getElementById("form-ingreso");
+      const tReg = document.getElementById("tab-registro");
+      const tIng = document.getElementById("tab-ingreso");
+
+      if (tab === "registro") {
+        fReg.classList.remove("hidden");
+        fIng.classList.add("hidden");
+        tReg.className = "py-2 rounded-lg bg-white shadow-sm text-slate-900";
+        tIng.className = "py-2 rounded-lg text-slate-500";
+      } else {
+        fReg.classList.add("hidden");
+        fIng.classList.remove("hidden");
+        tIng.className = "py-2 rounded-lg bg-white shadow-sm text-slate-900";
+        tReg.className = "py-2 rounded-lg text-slate-500";
+      }
+    }
+
+    function toggleAliados() {
+      const list = document.getElementById("lista-aliados-secundarios");
+      const chev = document.getElementById("aliados-chevron");
+      const oculto = list.classList.toggle("hidden");
+      chev.style.transform = oculto ? "rotate(0deg)" : "rotate(180deg)";
+    }
+
+    // ==========================================
+    // LÓGICA VISTA CLIENTE
+    // ==========================================
+    async function registrarCliente(e) {
+      e.preventDefault();
+      setLoading("btn-registro", true);
+      try {
+        const res = await llamarAPI({
+          accion: "registrar_cliente",
+          nombre: document.getElementById("reg-nombre").value.trim(),
+          whatsapp: document.getElementById("reg-whatsapp").value.trim(),
+          cedula: document.getElementById("reg-cedula").value.trim(),
+          referido_por: document.getElementById("reg-referido").value.trim().toUpperCase()
+        });
+        if (res.status === "ok") {
+          localStorage.setItem("fid_cliente_id", res.cliente.cliente_id);
+          renderPanelCliente(res);
+          mostrarToast("¡Tarjeta lista! Ya puedes acumular beneficios.");
+        } else {
+          mostrarToast(res.mensaje || "No se pudo registrar", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de red. Intenta nuevamente.", "error");
+      } finally {
+        setLoading("btn-registro", false, "Obtener mi Tarjeta QR");
+      }
+    }
+
+    async function ingresarCliente(e) {
+      e.preventDefault();
+      setLoading("btn-ingreso", true);
+      try {
+        const res = await llamarAPI({
+          accion: "consultar_cliente",
+          busqueda: document.getElementById("login-busqueda").value.trim()
+        });
+        if (res.status === "ok") {
+          localStorage.setItem("fid_cliente_id", res.cliente.cliente_id);
+          renderPanelCliente(res);
+          mostrarToast("¡Bienvenido de vuelta, " + res.cliente.nombre + "!");
+        } else {
+          mostrarToast(res.mensaje || "Cliente no encontrado", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de red. Intenta nuevamente.", "error");
+      } finally {
+        setLoading("btn-ingreso", false, "Abrir mi Tarjeta");
+      }
+    }
+
+    async function refrescarCliente() {
+      const id = localStorage.getItem("fid_cliente_id");
+      if (!id) return;
+      mostrarToast("Actualizando saldos...", "info");
+      try {
+        const res = await llamarAPI({ accion: "consultar_cliente", cliente_id: id });
+        if (res.status === "ok") {
+          renderPanelCliente(res);
+          mostrarToast("Saldos actualizados");
+        } else {
+          cerrarSesionCliente();
+        }
+      } catch (err) {
+        mostrarToast("No se pudo actualizar", "error");
+      }
+    }
+
+    function crearTarjetaSaldoHTML(s, esProtagonista = false) {
+      const pct = Math.min(100, Math.round((s.puntos_actuales / (s.puntos_meta || 1)) * 100));
+      const listoCanje = s.puntos_actuales >= s.puntos_meta;
+      const beneficioRacha = s.descuento_racha_pct > 0
+        ? `${s.descuento_racha_pct}% de descuento en caja`
+        : `acumulas DOBLE (x2)`;
+
+      const rachaHTML = s.racha_activa
+        ? `<div class="mt-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2 text-xs font-medium">
+             🔥 <strong>Racha activa (${s.dias_restantes_racha}d restantes):</strong> En tu próxima visita ${beneficioRacha}.
+           </div>`
+        : `<div class="mt-2.5 text-[11px] text-slate-400">
+             Compra y vuelve pronto para activar racha (${beneficioRacha}).
+           </div>`;
+
+      const logoBlock = s.logo_url
+        ? `<img src="${s.logo_url}" alt="${s.comercio_nombre}" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />`
+        : `<div class="w-3 h-10 rounded-full shrink-0" style="background:${s.color_hex || '#1E293B'}"></div>`;
+
+      const card = document.createElement("div");
+      card.className = esProtagonista
+        ? "bg-white rounded-2xl p-4 shadow-md border-2"
+        : "bg-white rounded-2xl p-4 shadow-sm border border-slate-200";
+      if (esProtagonista) card.style.borderColor = s.color_hex || "#1E293B";
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${logoBlock}
+            <div class="min-w-0">
+              <h4 class="font-bold text-slate-900 text-sm truncate">${s.comercio_nombre}</h4>
+              <p class="text-xs text-slate-500">Premio: <strong class="text-slate-700">${s.premio_meta}</strong></p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">${s.modo_acumulacion}</span>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-800">${formatearUnidad(s.puntos_actuales, s.modo_acumulacion)}</span>
+            <span class="text-slate-400">Meta: ${formatearUnidad(s.puntos_meta, s.modo_acumulacion)}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${s.color_hex || '#4F46E5'}"></div>
+          </div>
+        </div>
+
+        ${listoCanje ? `<div class="mt-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold text-center">🎉 ¡Premio disponible! Pide tu canje en caja</div>` : ""}
+        ${rachaHTML}
+      `;
+      return card;
+    }
+
+    function renderPanelCliente(data) {
+      clienteActual = data;
+      document.getElementById("cliente-auth").classList.add("hidden");
+      document.getElementById("cliente-panel").classList.remove("hidden");
+
+      document.getElementById("cli-nombre").textContent = data.cliente.nombre;
+      document.getElementById("cli-id").textContent = data.cliente.cliente_id;
+      document.getElementById("cli-cod-ref").textContent = data.cliente.codigo_referido;
+
+      // Generar QR
+      const qrBox = document.getElementById("qr-code");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: data.cliente.cliente_id,
+        width: 185,
+        height: 185,
+        colorDark: "#0F172A",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      const saldos = data.saldos || [];
+      const wrapProt = document.getElementById("wrap-protagonista");
+      const wrapSec = document.getElementById("wrap-aliados-secundarios");
+      const wrapGen = document.getElementById("wrap-todos-general");
+
+      // MODO HÍBRIDO: Si hay un comercio protagonista en la URL
+      if (comercioContexto) {
+        const prot = saldos.find(s => s.comercio_id === comercioContexto.comercio_id);
+        const otros = saldos.filter(s => s.comercio_id !== comercioContexto.comercio_id);
+
+        wrapGen.classList.add("hidden");
+
+        if (prot) {
+          wrapProt.classList.remove("hidden");
+          const contProt = document.getElementById("card-protagonista");
+          contProt.innerHTML = "";
+          contProt.appendChild(crearTarjetaSaldoHTML(prot, true));
+        }
+
+        if (otros.length > 0) {
+          wrapSec.classList.remove("hidden");
+          document.getElementById("aliados-count-txt").textContent = `${otros.length} ${otros.length === 1 ? "local aliado" : "locales aliados"} en la red`;
+          const contSec = document.getElementById("lista-aliados-secundarios");
+          contSec.innerHTML = "";
+          otros.forEach(s => contSec.appendChild(crearTarjetaSaldoHTML(s, false)));
+        } else {
+          wrapSec.classList.add("hidden");
+        }
+      } else {
+        // MODO GENERAL: Sin parámetro ?comercio=
+        wrapProt.classList.add("hidden");
+        wrapSec.classList.add("hidden");
+        wrapGen.classList.remove("hidden");
+
+        const lista = document.getElementById("lista-saldos-general");
+        lista.innerHTML = "";
+        if (saldos.length === 0) {
+          lista.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Aún no hay comercios aliados configurados.</p>';
+        } else {
+          saldos.forEach(s => lista.appendChild(crearTarjetaSaldoHTML(s, false)));
+        }
+      }
+    }
+
+    function cerrarSesionCliente() {
+      localStorage.removeItem("fid_cliente_id");
+      clienteActual = null;
+      document.getElementById("cliente-panel").classList.add("hidden");
+      document.getElementById("cliente-auth").classList.remove("hidden");
+    }
+
+    function obtenerLinkReferido() {
+      const base = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      if (comercioContexto) params.set("comercio", comercioContexto.comercio_id);
+      params.set("ref", clienteActual.cliente.codigo_referido);
+      return `${base}?${params.toString()}`;
+    }
+
+    function compartirWhatsApp() {
+      if (!clienteActual) return;
+      const url = obtenerLinkReferido();
+      const lugar = comercioContexto ? comercioContexto.nombre : "el Club de Beneficios";
+      const texto = `¡Hola! Te invito a unirte a ${lugar}. Regístrate con mi código ${clienteActual.cliente.codigo_referido} aquí y ambos ganamos un bono en tu primera compra: ${url}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+    }
+
+    function copiarReferido() {
+      if (!clienteActual) return;
+      navigator.clipboard.writeText(obtenerLinkReferido()).then(() => {
+        mostrarToast("Enlace de invitación copiado");
+      });
+    }
+
+    // ==========================================
+    // LÓGICA VISTA COMERCIO / CAJERO
+    // ==========================================
+    async function loginComercio(e) {
+      e.preventDefault();
+      setLoading("btn-login-com", true);
+      const comercio_id = document.getElementById("com-id-input").value.trim().toUpperCase();
+      const pin_cajero = document.getElementById("com-pin-input").value.trim();
+
+      try {
+        const res = await llamarAPI({ accion: "login_cajero", comercio_id, pin_cajero });
+        if (res.status === "ok") {
+          comercioActual = res.comercio;
+          pinActual = pin_cajero;
+          sessionStorage.setItem("fid_comercio", JSON.stringify(comercioActual));
+          sessionStorage.setItem("fid_pin", pinActual);
+          renderPanelComercio();
+          mostrarToast("Sesión iniciada en " + comercioActual.nombre);
+        } else {
+          mostrarToast(res.mensaje || "Credenciales inválidas", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de conexión", "error");
+      } finally {
+        setLoading("btn-login-com", false, "Ingresar al Mostrador");
+      }
+    }
+
+    function renderPanelComercio() {
+      document.getElementById("comercio-auth").classList.add("hidden");
+      document.getElementById("comercio-panel").classList.remove("hidden");
+
+      const header = document.getElementById("com-header");
+      header.style.backgroundColor = comercioActual.color_hex || "#0F172A";
+      document.getElementById("com-modo-badge").textContent = "MODO " + comercioActual.modo_acumulacion;
+      document.getElementById("com-nombre").textContent = comercioActual.nombre;
+
+      const cLogo = document.getElementById("com-panel-logo");
+      if (comercioActual.logo_url) {
+        cLogo.src = comercioActual.logo_url;
+        cLogo.classList.remove("hidden");
+      } else {
+        cLogo.classList.add("hidden");
+      }
+
+      let reglaTxt = `Meta: ${formatearUnidad(comercioActual.puntos_meta, comercioActual.modo_acumulacion)} → ${comercioActual.premio_meta}`;
+      if (comercioActual.descuento_racha_pct > 0) {
+        reglaTxt += ` · Racha (${comercioActual.dias_racha}d): ${comercioActual.descuento_racha_pct}% desc.`;
+      } else {
+        reglaTxt += ` · Racha (${comercioActual.dias_racha}d): Bono x2`;
+      }
+      document.getElementById("com-regla-txt").textContent = reglaTxt;
+
+      const cSellos = document.getElementById("campo-sellos");
+      const lMonto = document.getElementById("label-monto");
+      const iMonto = document.getElementById("input-monto");
+
+      if (comercioActual.modo_acumulacion === "SELLOS") {
+        cSellos.classList.remove("hidden");
+        lMonto.textContent = "Monto de la compra ($ USD, opcional para registro)";
+        iMonto.required = false;
+      } else {
+        cSellos.classList.add("hidden");
+        lMonto.textContent = "Monto de la factura ($ USD) *";
+        iMonto.required = true;
+      }
+    }
+
+    function cerrarSesionComercio() {
+      detenerScanner();
+      sessionStorage.removeItem("fid_comercio");
+      sessionStorage.removeItem("fid_pin");
+      comercioActual = null;
+      pinActual = null;
+      limpiarClienteCajero();
+      document.getElementById("comercio-panel").classList.add("hidden");
+      document.getElementById("comercio-auth").classList.remove("hidden");
+    }
+
+    function toggleScanner() {
+      if (scannerActivo) detenerScanner();
+      else iniciarScanner();
+    }
+
+    function iniciarScanner() {
+      document.getElementById("qr-reader-wrap").classList.remove("hidden");
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+      scannerActivo = true;
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          detenerScanner();
+          consultarClienteParaCajero(decodedText.trim());
+        },
+        () => {}
+      ).catch(() => {
+        scannerActivo = false;
+        document.getElementById("qr-reader-wrap").classList.add("hidden");
+        mostrarToast("No se pudo abrir la cámara. Usa la búsqueda manual.", "error");
+      });
+    }
+
+    function detenerScanner() {
+      if (html5QrCode && scannerActivo) {
+        html5QrCode.stop().catch(() => {});
+        scannerActivo = false;
+      }
+      const wrap = document.getElementById("qr-reader-wrap");
+      if (wrap) wrap.classList.add("hidden");
+    }
+
+    function buscarClienteCajero(e) {
+      e.preventDefault();
+      const q = document.getElementById("cajero-busqueda").value.trim();
+      if (q) consultarClienteParaCajero(q);
+    }
+
+    async function consultarClienteParaCajero(busqueda) {
+      setLoading("btn-buscar-cli", true);
+      try {
+        const res = await llamarAPI({ accion: "consultar_cliente", busqueda });
+        if (res.status === "ok") {
+          mostrarFichaClienteCajero(res);
+        } else {
+          mostrarToast(res.mensaje || "Cliente no encontrado", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error al buscar cliente", "error");
+      } finally {
+        setLoading("btn-buscar-cli", false, "Buscar");
+      }
+    }
+
+    function mostrarFichaClienteCajero(data) {
+      clienteEscaneado = data.cliente;
+      const saldoCom = data.saldos.find(s => s.comercio_id === comercioActual.comercio_id) || {
+        puntos_actuales: 0,
+        visitas_totales: 0,
+        racha_activa: false
+      };
+
+      document.getElementById("cajero-cliente-card").classList.remove("hidden");
+      document.getElementById("cc-nombre").textContent = data.cliente.nombre;
+      document.getElementById("cc-datos").textContent = `${data.cliente.cliente_id} · WhatsApp: ${data.cliente.whatsapp} · Visitas: ${saldoCom.visitas_totales}`;
+      document.getElementById("cc-saldo").textContent = formatearUnidad(saldoCom.puntos_actuales, comercioActual.modo_acumulacion);
+      document.getElementById("cc-meta").textContent = `${formatearUnidad(comercioActual.puntos_meta, comercioActual.modo_acumulacion)} (${comercioActual.premio_meta})`;
+
+      const alerta = document.getElementById("cc-alerta-racha");
+      if (saldoCom.racha_activa) {
+        alerta.classList.remove("hidden");
+        if (comercioActual.descuento_racha_pct > 0) {
+          alerta.className = "rounded-xl p-3 text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+          alerta.textContent = `🔥 RACHA ACTIVA: Aplicar ${comercioActual.descuento_racha_pct}% de descuento directo en esta factura.`;
+        } else {
+          alerta.className = "rounded-xl p-3 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300";
+          alerta.textContent = "🔥 RACHA ACTIVA: El sistema acreditará DOBLE (x2) automáticamente.";
+        }
+      } else {
+        alerta.classList.add("hidden");
+      }
+
+      const wrapCanje = document.getElementById("wrap-canje");
+      if (saldoCom.puntos_actuales >= comercioActual.puntos_meta) {
+        wrapCanje.classList.remove("hidden");
+        document.getElementById("btn-canjear").textContent = `🎁 Canjear: ${comercioActual.premio_meta}`;
+      } else {
+        wrapCanje.classList.add("hidden");
+      }
+
+      document.getElementById("input-monto").value = "";
+      document.getElementById("input-cantidad").value = 1;
+    }
+
+    function ajustarCantidad(delta) {
+      const el = document.getElementById("input-cantidad");
+      el.value = Math.max(1, (parseInt(el.value, 10) || 1) + delta);
+    }
+
+    function limpiarClienteCajero() {
+      clienteEscaneado = null;
+      document.getElementById("cajero-cliente-card").classList.add("hidden");
+      document.getElementById("cajero-busqueda").value = "";
+    }
+
+    async function registrarCompraCajero(e) {
+      e.preventDefault();
+      if (!clienteEscaneado) return;
+      setLoading("btn-registrar-compra", true);
+
+      try {
+        const res = await llamarAPI({
+          accion: "registrar_compra",
+          comercio_id: comercioActual.comercio_id,
+          pin_cajero: pinActual,
+          cliente_id: clienteEscaneado.cliente_id,
+          monto_compra: parseFloat(document.getElementById("input-monto").value) || 0,
+          cantidad: parseInt(document.getElementById("input-cantidad").value, 10) || 1
+        });
+
+        if (res.status === "ok") {
+          let msg = `✓ Acreditado: +${formatearUnidad(res.puntos_ganados, comercioActual.modo_acumulacion)}`;
+          if (res.bono_referido) msg += " + Bono de referido activado";
+          mostrarToast(msg);
+          await consultarClienteParaCajero(clienteEscaneado.cliente_id);
+        } else {
+          mostrarToast(res.mensaje || "No se pudo registrar", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error de red al registrar compra", "error");
+      } finally {
+        setLoading("btn-registrar-compra", false, "✓ Registrar Compra");
+      }
+    }
+
+    async function canjearPremioCajero() {
+      if (!clienteEscaneado) return;
+      if (!confirm(`¿Confirmas entregar el premio "${comercioActual.premio_meta}" a ${clienteEscaneado.nombre}?`)) return;
+
+      setLoading("btn-canjear", true);
+      try {
+        const res = await llamarAPI({
+          accion: "canjear_premio",
+          comercio_id: comercioActual.comercio_id,
+          pin_cajero: pinActual,
+          cliente_id: clienteEscaneado.cliente_id
+        });
+        if (res.status === "ok") {
+          mostrarToast("🎁 " + res.mensaje);
+          await consultarClienteParaCajero(clienteEscaneado.cliente_id);
+        } else {
+          mostrarToast(res.mensaje || "No se pudo canjear", "error");
+        }
+      } catch (err) {
+        mostrarToast("Error al procesar el canje", "error");
+      } finally {
+        setLoading("btn-canjear", false, `🎁 Canjear: ${comercioActual.premio_meta}`);
+      }
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN
+    // ==========================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+
+      // 1. Prellenar código de referido si viene en URL (?ref=REF-XXXXXX)
+      const refCode = params.get("ref");
+      if (refCode) {
+        document.getElementById("reg-referido").value = refCode.toUpperCase();
+      }
+
+      // 2. Cargar personalización si viene ?comercio=COM01
+      const comParam = params.get("comercio");
+      if (comParam) {
+        await cargarBrandingComercio(comParam.trim().toUpperCase());
+      }
+
+      // 3. Restaurar sesión de cliente si existe
+      const savedCli = localStorage.getItem("fid_cliente_id");
+      if (savedCli) {
+        refrescarCliente();
+      }
+
+      // 4. Restaurar sesión de comercio si existe
+      const savedCom = sessionStorage.getItem("fid_comercio");
+      const savedPin = sessionStorage.getItem("fid_pin");
+      if (savedCom && savedPin) {
+        comercioActual = JSON.parse(savedCom);
+        pinActual = savedPin;
+        renderPanelComercio();
+      }
+    });
+  </script>
+</body>
+</html>
