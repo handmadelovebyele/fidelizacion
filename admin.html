@@ -35,7 +35,7 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <a id="link-app-cliente" href="index.html" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-          Ver App ↗
+          Ver Tarjeta ↗
         </a>
         <button id="btn-salir-admin" onclick="cerrarSesionAdmin()" class="hidden bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
           Salir
@@ -49,7 +49,7 @@
     <!-- Login Administrador -->
     <section id="admin-login-box" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
       <h2 class="text-xl font-bold text-slate-900">Acceso de Dueño / Administrador</h2>
-      <p class="text-sm text-slate-500 mt-1">Edita tu marca, premios y cumpleaños, o revisa tu Mini-CRM de clientes.</p>
+      <p class="text-sm text-slate-500 mt-1">Diseña tu tarjeta digital, configura premios y revisa tu Mini-CRM.</p>
 
       <form onsubmit="iniciarSesionAdmin(event)" class="mt-4 space-y-3">
         <div>
@@ -78,7 +78,7 @@
           📊 Mini-CRM & Cumpleaños
         </button>
         <button id="tab-config" onclick="cambiarTabAdmin('config')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
-          🎨 Mi Marca & Reglas
+          🎨 Diseño de Tarjeta & Reglas
         </button>
       </div>
 
@@ -97,7 +97,6 @@
           </button>
         </div>
 
-        <!-- KPIs -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
             <p class="text-[11px] text-slate-500 font-medium">Clientes en local</p>
@@ -117,28 +116,24 @@
           </div>
         </div>
 
-        <!-- Segmento 1: Cumpleañeros del Mes -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-slate-900 text-sm">🎂 Cumpleañeros de este mes</h3>
             <span id="badge-cumple-premio" class="text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-lg">Sin premio configurado</span>
           </div>
           <div id="lista-cumple" class="space-y-2.5"></div>
         </div>
 
-        <!-- Segmento 2: A Punto de Ganar Premio -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <h3 class="font-bold text-slate-900 text-sm">🎯 A punto de ganar su premio (75%+)</h3>
           <div id="lista-casi-meta" class="space-y-2.5"></div>
         </div>
 
-        <!-- Segmento 3: Clientes en Riesgo (+30 días sin volver) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <h3 class="font-bold text-slate-900 text-sm">💤 En riesgo de fuga (+30 días sin visitar)</h3>
           <div id="lista-riesgo" class="space-y-2.5"></div>
         </div>
 
-        <!-- Segmento 4: Top VIPs -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <h3 class="font-bold text-slate-900 text-sm">👑 Top clientes VIP</h3>
           <div id="lista-vips" class="space-y-2.5"></div>
@@ -147,94 +142,204 @@
       </div>
 
       <!-- ========================================== -->
-      <!-- TAB 2: EDITAR MARCA, REGLAS Y CUMPLEAÑOS  -->
+      <!-- TAB 2: DISEÑO DE TARJETA & REGLAS          -->
       <!-- ========================================== -->
-      <form id="panel-tab-config" onsubmit="guardarConfiguracionComercio(event)" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <h2 class="text-lg font-bold text-slate-900">Personalización y Reglas del Negocio</h2>
+      <form id="panel-tab-config" onsubmit="guardarConfiguracionComercio(event)" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+        <h2 class="text-lg font-bold text-slate-900">Diseño Visual y Reglas de tu Tarjeta</h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre comercial *</label>
-            <input type="text" id="cfg-nombre" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <!-- Identidad Visual -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre comercial *</label>
+              <input type="text" id="cfg-nombre" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Color de la tarjeta (HEX)</label>
+              <div class="flex gap-2">
+                <input type="color" id="cfg-color-picker" oninput="document.getElementById('cfg-color').value = this.value.toUpperCase()"
+                  class="w-12 h-10 rounded-lg border border-slate-300 cursor-pointer" />
+                <input type="text" id="cfg-color" oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)) document.getElementById('cfg-color-picker').value = this.value"
+                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase" />
+              </div>
+            </div>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Color principal (HEX)</label>
-            <div class="flex gap-2">
-              <input type="color" id="cfg-color-picker" oninput="document.getElementById('cfg-color').value = this.value.toUpperCase()"
-                class="w-12 h-10 rounded-lg border border-slate-300 cursor-pointer" />
-              <input type="text" id="cfg-color" oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)) document.getElementById('cfg-color-picker').value = this.value"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Eslogan / Promesa en pantalla de registro</label>
+            <input type="text" id="cfg-eslogan" placeholder="Ej. Cada visita suma para tu premio gratis"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-700">Logo circular del pase</label>
+              <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 transition">
+                📁 Subir logo (auto-comprime)
+                <input type="file" accept="image/*" onchange="procesarLogoArchivo(event)" class="hidden" />
+              </label>
+            </div>
+            <input type="text" id="cfg-logo" placeholder="https://... o sube una imagen arriba"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+        </div>
+
+        <!-- Selector de Método de Fidelización -->
+        <div class="border-t border-slate-200 pt-4 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Método de fidelización</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="btn-modo-SELLOS" onclick="seleccionarModo('SELLOS')"
+                class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition">
+                🎟 Sellos
+              </button>
+              <button type="button" id="btn-modo-PUNTOS" onclick="seleccionarModo('PUNTOS')"
+                class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition">
+                ⭐ Puntos
+              </button>
+              <button type="button" id="btn-modo-CASHBACK" onclick="seleccionarModo('CASHBACK')"
+                class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition">
+                💵 Cashback
+              </button>
+            </div>
+            <input type="hidden" id="cfg-modo" value="SELLOS" />
+          </div>
+
+          <!-- BLOQUE DINÁMICO 1: SELLOS (ESTILO KRAKEN) -->
+          <div id="bloque-modo-SELLOS" class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-3">
+            <p class="text-xs font-bold text-indigo-900">Tarjeta de Sellos (Cuadrícula de íconos iluminados/apagados)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Sellos por visita/compra *</label>
+                <input type="number" step="1" min="1" id="sellos-por-compra"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Total de sellos para el premio *</label>
+                <input type="number" step="1" min="1" max="20" id="sellos-meta"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Premio al completar los sellos *</label>
+              <input type="text" id="sellos-premio" placeholder="Ej. 1 Café gratis o Lavado de cortesía"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+            </div>
+
+            <!-- Ícono personalizado del sello -->
+            <div class="bg-white border border-indigo-200/80 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700">Ícono del sello (emoji o mini imagen)</label>
+                <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 transition">
+                  🖼 Subir ícono
+                  <input type="file" accept="image/*" onchange="procesarIconoSello(event)" class="hidden" />
+                </label>
+              </div>
+              <div class="flex gap-2 items-center">
+                <input type="text" id="cfg-sello-icono" placeholder="☕ o 🐾 o 🐙 o URL"
+                  class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+                <div class="flex gap-1">
+                  <button type="button" onclick="document.getElementById('cfg-sello-icono').value='☕'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">☕</button>
+                  <button type="button" onclick="document.getElementById('cfg-sello-icono').value='🐾'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">🐾</button>
+                  <button type="button" onclick="document.getElementById('cfg-sello-icono').value='🐙'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">🐙</button>
+                  <button type="button" onclick="document.getElementById('cfg-sello-icono').value='★'" class="px-2 py-1.5 bg-slate-100 rounded-lg text-sm">★</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE DINÁMICO 2: PUNTOS (ESTILO PROT INN / AMOR ANIMAL) -->
+          <div id="bloque-modo-PUNTOS" class="hidden bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <p class="text-xs font-bold text-amber-950">Tarjeta de Puntos ($1 gastado = X puntos)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Puntos que gana por cada $1 *</label>
+                <input type="number" step="0.1" min="0.1" id="puntos-por-dolar"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Meta máxima de puntos *</label>
+                <input type="number" step="1" min="1" id="puntos-meta"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Premio principal al llegar a la meta *</label>
+              <input type="text" id="puntos-premio" placeholder="Ej. Sánduche o wrap gratis"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+            </div>
+
+            <!-- Estilo visual del pase en modo puntos -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Estilo visual de la tarjeta</label>
+              <select id="cfg-estilo-puntos" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="HITOS_LINEA">Línea de progreso con hitos (Estilo Prot Inn)</option>
+                <option value="NIVELES_FOTOS">Columnas circulares con foto (Estilo Amor Animal)</option>
+              </select>
+            </div>
+
+            <!-- Editor de hasta 4 Hitos / Recompensas con foto -->
+            <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-slate-800">Recompensas / Hitos visuales (opcional, hasta 4)</p>
+                <button type="button" onclick="agregarFilaHito()" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                  + Agregar hito
+                </button>
+              </div>
+              <div id="lista-hitos-editor" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- BLOQUE DINÁMICO 3: CASHBACK -->
+          <div id="bloque-modo-CASHBACK" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-3">
+            <p class="text-xs font-bold text-emerald-950">Tarjeta Cashback (% devuelto en saldo $)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">% de cashback por compra *</label>
+                <input type="number" step="0.5" min="0.5" max="100" id="cashback-pct"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Saldo mínimo ($ USD) para canjear *</label>
+                <input type="number" step="0.5" min="0.5" id="cashback-meta-usd"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cómo se usa el saldo acumulado *</label>
+              <input type="text" id="cashback-premio" placeholder="Ej. Saldo a favor en tu próxima factura"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
             </div>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Eslogan / Promesa en pantalla de bienvenida</label>
-          <input type="text" id="cfg-eslogan" placeholder="Ej. Cada visita suma para tu premio gratis"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-        </div>
+        <!-- Racha y Cumpleaños -->
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Racha de visitas y Cumpleaños</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ventana de racha (días entre visitas) *</label>
+              <input type="number" min="1" id="cfg-dias-racha" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label id="label-desc-racha" class="block text-xs font-semibold text-slate-600 mb-1">% Descuento por racha (0 = Bono doble x2)</label>
+              <input type="number" step="1" min="0" max="90" id="cfg-desc-racha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
 
-        <!-- Logo: URL o Compresión automática en el navegador -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-bold text-slate-700">Logo del comercio</label>
-            <label class="cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 transition">
-              📁 Subir imagen (auto-comprime)
-              <input type="file" accept="image/*" onchange="procesarLogoArchivo(event)" class="hidden" />
-            </label>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+            <label class="block text-xs font-bold text-amber-900 mb-1">🎂 Regalo de cumpleaños (1 vez al año en su mes)</label>
+            <input type="text" id="cfg-premio-cumple" placeholder="Ej. Postre gratis o 15% de descuento en su mes"
+              class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white" />
           </div>
-          <input type="text" id="cfg-logo" placeholder="https://... o sube una imagen arriba"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
-          <p class="text-[11px] text-slate-500">Si subes una foto, se redimensiona automáticamente a 220px para mantener rápida tu hoja de Google Sheets.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Modo acumulación</label>
-            <select id="cfg-modo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="SELLOS">SELLOS</option>
-              <option value="PUNTOS">PUNTOS</option>
-              <option value="CASHBACK">CASHBACK</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Regla (sellos/pts/%)</label>
-            <input type="number" step="0.01" id="cfg-regla" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Meta para premio</label>
-            <input type="number" step="0.01" id="cfg-meta-pts" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Premio de la meta *</label>
-            <input type="text" id="cfg-premio" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Días de racha</label>
-            <input type="number" id="cfg-dias-racha" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">% Desc. racha (0 = x2)</label>
-            <input type="number" step="1" min="0" max="90" id="cfg-desc-racha" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-        </div>
-
-        <!-- Regalo de Cumpleaños -->
-        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
-          <label class="block text-xs font-bold text-amber-900 mb-1">🎂 Regalo de cumpleaños (1 vez al año en su mes)</label>
-          <input type="text" id="cfg-premio-cumple" placeholder="Ej. Postre gratis o 15% de descuento en su mes"
-            class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white" />
         </div>
 
         <!-- Ubicación -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="border-t border-slate-200 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-3">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección visible</label>
             <input type="text" id="cfg-direccion" placeholder="Ej. Almax Center, Samborondón"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Latitud</label>
@@ -298,20 +403,120 @@
       }
     }
 
+    function seleccionarModo(modo) {
+      const modos = ["SELLOS", "PUNTOS", "CASHBACK"];
+      document.getElementById("cfg-modo").value = modo;
+
+      modos.forEach(m => {
+        const btn = document.getElementById("btn-modo-" + m);
+        const blk = document.getElementById("bloque-modo-" + m);
+        if (m === modo) {
+          btn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white text-xs font-bold transition";
+          blk.classList.remove("hidden");
+        } else {
+          btn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs font-bold transition";
+          blk.classList.add("hidden");
+        }
+      });
+
+      const lblDesc = document.getElementById("label-desc-racha");
+      if (modo === "CASHBACK") lblDesc.textContent = "% Descuento extra por racha (0 = Cashback doble x2)";
+      else if (modo === "PUNTOS") lblDesc.textContent = "% Descuento por racha (0 = Puntos dobles x2)";
+      else lblDesc.textContent = "% Descuento por racha (0 = Sellos dobles x2)";
+    }
+
+    // Editor dinámico de hitos (recompensas escalonadas con foto)
+    function agregarFilaHito(hito = { pts: "", nombre: "", img: "" }) {
+      const cont = document.getElementById("lista-hitos-editor");
+      if (cont.children.length >= 4) {
+        return mostrarToast("Máximo 4 hitos visuales por tarjeta.", "info");
+      }
+      const row = document.createElement("div");
+      row.className = "grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200";
+      row.innerHTML = `
+        <input type="number" min="1" placeholder="Pts" value="${hito.pts || ""}" class="hito-pts col-span-3 px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+        <input type="text" placeholder="Ej. Cookie keto" value="${hito.nombre || ""}" class="hito-nombre col-span-5 px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+        <label class="col-span-3 cursor-pointer bg-white hover:bg-slate-100 border border-slate-300 py-1.5 px-1.5 rounded-lg text-[10px] font-semibold text-center text-slate-700 truncate">
+          ${hito.img ? "✓ Foto" : "📷 Foto"}
+          <input type="file" accept="image/*" class="hidden hito-file" />
+        </label>
+        <input type="hidden" class="hito-img" value="${hito.img || ""}" />
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-rose-600 font-bold text-xs text-center">✕</button>
+      `;
+
+      row.querySelector(".hito-file").addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        comprimirImagenDataURL(file, 140, 0.72, (dataUrl) => {
+          row.querySelector(".hito-img").value = dataUrl;
+          ev.target.parentElement.childNodes[0].textContent = "✓ Foto ";
+          mostrarToast("Foto de recompensa comprimida");
+        });
+      });
+
+      cont.appendChild(row);
+    }
+
+    function leerHitosEditor() {
+      const rows = document.querySelectorAll("#lista-hitos-editor > div");
+      const hitos = [];
+      rows.forEach(r => {
+        const pts = parseFloat(r.querySelector(".hito-pts").value) || 0;
+        const nombre = r.querySelector(".hito-nombre").value.trim();
+        const img = r.querySelector(".hito-img").value.trim();
+        if (pts > 0 && nombre) hitos.push({ pts, nombre, img });
+      });
+      return hitos.sort((a, b) => a.pts - b.pts);
+    }
+
+    function comprimirImagenDataURL(file, maxDim, calidad, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/png", calidad));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function procesarLogoArchivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      comprimirImagenDataURL(file, 200, 0.75, (dataUrl) => {
+        document.getElementById("cfg-logo").value = dataUrl;
+        mostrarToast("Logo comprimido listo para guardar");
+      });
+    }
+
+    function procesarIconoSello(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      comprimirImagenDataURL(file, 96, 0.75, (dataUrl) => {
+        document.getElementById("cfg-sello-icono").value = dataUrl;
+        mostrarToast("Ícono de sello comprimido");
+      });
+    }
+
     function limpiarTelefonoWA(tel) {
       let limpio = String(tel || "").replace(/\D/g, "");
-      if (limpio.length === 10 && limpio.startsWith("0")) {
-        limpio = "593" + limpio.substring(1);
-      }
+      if (limpio.length === 10 && limpio.startsWith("0")) limpio = "593" + limpio.substring(1);
       return limpio;
     }
 
     function abrirWhatsAppCliente(tel, mensaje) {
       const num = limpiarTelefonoWA(tel);
-      if (!num) {
-        mostrarToast("Este cliente no tiene WhatsApp válido.", "error");
-        return;
-      }
+      if (!num) return mostrarToast("Este cliente no tiene WhatsApp válido.", "error");
       window.open(`https://wa.me/${num}?text=${encodeURIComponent(mensaje)}`, "_blank");
     }
 
@@ -367,16 +572,74 @@
       document.getElementById("cfg-color-picker").value = /^#[0-9A-Fa-f]{6}$/.test(com.color_hex) ? com.color_hex : "#1E293B";
       document.getElementById("cfg-eslogan").value = com.eslogan || "";
       document.getElementById("cfg-logo").value = com.logo_url || "";
-      document.getElementById("cfg-modo").value = com.modo_acumulacion || "SELLOS";
-      document.getElementById("cfg-regla").value = com.regla_puntos ?? 1;
-      document.getElementById("cfg-meta-pts").value = com.puntos_meta ?? 8;
-      document.getElementById("cfg-premio").value = com.premio_meta || "";
+
+      const modo = ["SELLOS", "PUNTOS", "CASHBACK"].includes(com.modo_acumulacion) ? com.modo_acumulacion : "SELLOS";
+      seleccionarModo(modo);
+
+      const regla = com.regla_puntos ?? 1;
+      const meta = com.puntos_meta ?? 8;
+      const premio = com.premio_meta || "";
+
+      document.getElementById("sellos-por-compra").value = modo === "SELLOS" ? regla : 1;
+      document.getElementById("sellos-meta").value = modo === "SELLOS" ? meta : 8;
+      document.getElementById("sellos-premio").value = modo === "SELLOS" ? premio : "";
+      document.getElementById("cfg-sello-icono").value = com.sello_icono || "★";
+
+      document.getElementById("puntos-por-dolar").value = modo === "PUNTOS" ? regla : 10;
+      document.getElementById("puntos-meta").value = modo === "PUNTOS" ? meta : 180;
+      document.getElementById("puntos-premio").value = modo === "PUNTOS" ? premio : "";
+
+      if (com.estilo_tarjeta === "NIVELES_FOTOS") {
+        document.getElementById("cfg-estilo-puntos").value = "NIVELES_FOTOS";
+      } else {
+        document.getElementById("cfg-estilo-puntos").value = "HITOS_LINEA";
+      }
+
+      const contHitos = document.getElementById("lista-hitos-editor");
+      contHitos.innerHTML = "";
+      if (Array.isArray(com.hitos_json) && com.hitos_json.length > 0) {
+        com.hitos_json.forEach(h => agregarFilaHito(h));
+      }
+
+      document.getElementById("cashback-pct").value = modo === "CASHBACK" ? regla : 5;
+      document.getElementById("cashback-meta-usd").value = modo === "CASHBACK" ? meta : 10;
+      document.getElementById("cashback-premio").value = modo === "CASHBACK" ? premio : "";
+
       document.getElementById("cfg-dias-racha").value = com.dias_racha ?? 15;
       document.getElementById("cfg-desc-racha").value = com.descuento_racha_pct ?? 0;
       document.getElementById("cfg-premio-cumple").value = com.premio_cumple || "";
       document.getElementById("cfg-direccion").value = com.direccion || "";
       document.getElementById("cfg-lat").value = com.latitud ?? "";
       document.getElementById("cfg-lng").value = com.longitud ?? "";
+    }
+
+    function obtenerValoresModoActivo() {
+      const modo = document.getElementById("cfg-modo").value;
+      if (modo === "PUNTOS") {
+        return {
+          modo_acumulacion: "PUNTOS",
+          regla_puntos: parseFloat(document.getElementById("puntos-por-dolar").value) || 10,
+          puntos_meta: parseFloat(document.getElementById("puntos-meta").value) || 100,
+          premio_meta: document.getElementById("puntos-premio").value.trim(),
+          estilo_tarjeta: document.getElementById("cfg-estilo-puntos").value
+        };
+      }
+      if (modo === "CASHBACK") {
+        return {
+          modo_acumulacion: "CASHBACK",
+          regla_puntos: parseFloat(document.getElementById("cashback-pct").value) || 5,
+          puntos_meta: parseFloat(document.getElementById("cashback-meta-usd").value) || 10,
+          premio_meta: document.getElementById("cashback-premio").value.trim(),
+          estilo_tarjeta: "CASHBACK_CARD"
+        };
+      }
+      return {
+        modo_acumulacion: "SELLOS",
+        regla_puntos: parseFloat(document.getElementById("sellos-por-compra").value) || 1,
+        puntos_meta: parseFloat(document.getElementById("sellos-meta").value) || 8,
+        premio_meta: document.getElementById("sellos-premio").value.trim(),
+        estilo_tarjeta: "SELLOS_GRID"
+      };
     }
 
     function cerrarSesionAdmin() {
@@ -409,33 +672,6 @@
       }
     }
 
-    function procesarLogoArchivo(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 220;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
-
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          document.getElementById("cfg-logo").value = dataUrl;
-          mostrarToast("Logo comprimido listo para guardar");
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
     function usarMiUbicacionEnForm() {
       if (!navigator.geolocation) return mostrarToast("GPS no disponible", "error");
       navigator.geolocation.getCurrentPosition(
@@ -450,6 +686,11 @@
 
     async function guardarConfiguracionComercio(e) {
       e.preventDefault();
+      const datosModo = obtenerValoresModoActivo();
+      if (!datosModo.premio_meta) {
+        return mostrarToast("Completa el premio o beneficio para el modo seleccionado.", "error");
+      }
+
       setLoading("btn-guardar-cfg", true);
       try {
         const res = await llamarAPI({
@@ -460,10 +701,13 @@
           color_hex: document.getElementById("cfg-color").value.trim().toUpperCase(),
           eslogan: document.getElementById("cfg-eslogan").value.trim(),
           logo_url: document.getElementById("cfg-logo").value.trim(),
-          modo_acumulacion: document.getElementById("cfg-modo").value,
-          regla_puntos: parseFloat(document.getElementById("cfg-regla").value) || 1,
-          puntos_meta: parseFloat(document.getElementById("cfg-meta-pts").value) || 1,
-          premio_meta: document.getElementById("cfg-premio").value.trim(),
+          modo_acumulacion: datosModo.modo_acumulacion,
+          regla_puntos: datosModo.regla_puntos,
+          puntos_meta: datosModo.puntos_meta,
+          premio_meta: datosModo.premio_meta,
+          estilo_tarjeta: datosModo.estilo_tarjeta,
+          sello_icono: document.getElementById("cfg-sello-icono").value.trim() || "★",
+          hitos_json: JSON.stringify(leerHitosEditor()),
           dias_racha: parseInt(document.getElementById("cfg-dias-racha").value, 10) || 15,
           descuento_racha_pct: parseFloat(document.getElementById("cfg-desc-racha").value) || 0,
           premio_cumple: document.getElementById("cfg-premio-cumple").value.trim(),
@@ -476,7 +720,7 @@
           adminComercio = res.comercio;
           sessionStorage.setItem("fid_adm_com", JSON.stringify(adminComercio));
           activarPanelAdmin();
-          mostrarToast("Cambios guardados en tu Google Sheet");
+          mostrarToast("Diseño y reglas guardados en Google Sheets");
         } else {
           mostrarToast(res.mensaje || "No se pudo guardar", "error");
         }
@@ -495,11 +739,8 @@
           comercio_id: adminComercio.comercio_id,
           pin_admin: adminPin
         });
-        if (res.status === "ok") {
-          renderCRM(res);
-        } else {
-          mostrarToast(res.mensaje || "Error cargando CRM", "error");
-        }
+        if (res.status === "ok") renderCRM(res);
+        else mostrarToast(res.mensaje || "Error cargando CRM", "error");
       } catch (err) {
         mostrarToast("Error de red en CRM", "error");
       }
@@ -530,9 +771,8 @@
       const premioCumple = adminComercio.premio_cumple || "un detalle especial";
       document.getElementById("badge-cumple-premio").textContent = adminComercio.premio_cumple
         ? "Regalo: " + adminComercio.premio_cumple
-        : "Configura regalo en 'Mi Marca'";
+        : "Configura regalo en 'Diseño'";
 
-      // 1. Cumpleañeros
       const lCumple = document.getElementById("lista-cumple");
       lCumple.innerHTML = "";
       if (data.segmentos.cumpleaneros.length === 0) {
@@ -545,7 +785,6 @@
         });
       }
 
-      // 2. A punto de ganar premio
       const lCasi = document.getElementById("lista-casi-meta");
       lCasi.innerHTML = "";
       if (data.segmentos.a_punto_canje.length === 0) {
@@ -557,7 +796,6 @@
         });
       }
 
-      // 3. En riesgo
       const lRiesgo = document.getElementById("lista-riesgo");
       lRiesgo.innerHTML = "";
       if (data.segmentos.en_riesgo.length === 0) {
@@ -569,7 +807,6 @@
         });
       }
 
-      // 4. Top VIPs
       const lVips = document.getElementById("lista-vips");
       lVips.innerHTML = "";
       if (data.segmentos.top_vips.length === 0) {
@@ -583,6 +820,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      seleccionarModo("SELLOS");
       const params = new URLSearchParams(window.location.search);
       const comParam = params.get("comercio");
       if (comParam) document.getElementById("adm-id").value = comParam.toUpperCase();
