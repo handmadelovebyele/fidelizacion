@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjetas Digitales de Fidelización · Planes y Precios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- ========================================================= -->
+  <!-- CONFIGURACIÓN RÁPIDA (EDITA TUS LINKS Y DATOS AQUÍ ABAJO) -->
+  <!-- ========================================================= -->
+  <script>
+    const CONFIG = {
+      marca: "Club Aliado",
+      whatsappNumero: "593999999999", // <-- CAMBIA POR TU WHATSAPP (ej. 593991234567)
+      demoUrl: "index.html?comercio=COM01",
+      banco: {
+        nombre: "Banco Pichincha / Guayaquil", // <-- TU BANCO
+        tipo: "Cuenta de Ahorros",
+        numero: "2200000000",                  // <-- TU NÚMERO DE CUENTA
+        titular: "Tu Nombre o Empresa",        // <-- TU NOMBRE
+        cedulaRuc: "0900000000001",            // <-- TU CÉDULA O RUC
+        deuna: "0999999999"                    // <-- TU NÚMERO DEUNA
+      },
+      // Links de pago (PayPhone, Kushki, Datafast, etc.). Si dejas "" se oculta el botón de tarjeta.
+      linksPago: {
+        EMPRENDEDOR: "https://payp.page.link/TU-LINK-MENSUAL",
+        MULTISEDE:   "https://payp.page.link/TU-LINK-MULTISEDE",
+        ANUAL:       "https://payp.page.link/TU-LINK-ANUAL"
+      }
+    };
+  </script>
+
+  <!-- Navbar -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm">★</div>
+        <span class="font-extrabold text-base tracking-tight text-slate-900">Club Aliado</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="nav-demo" href="index.html?comercio=COM01" target="_blank"
+          class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+          Ver Demo ↗
+        </a>
+        <a href="#planes"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+          Ver Planes
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-5xl mx-auto px-4 pt-12 pb-14 text-center">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+      ✨ Sin descargar apps · Activo en 24 horas
+    </span>
+    <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight max-w-3xl mx-auto">
+      Haz que tus clientes regresen con tu propia <span class="text-indigo-600">tarjeta digital de fidelización</span>
+    </h1>
+    <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+      Reemplaza las tarjetas de cartón por un pase digital con tu logo, colores, tipografía y código QR. Acumula sellos, puntos o cashback y reactiva clientes por WhatsApp en un clic.
+    </p>
+    <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <a href="#planes" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition">
+        Elegir mi Plan y Activar
+      </a>
+      <a id="hero-demo" href="index.html?comercio=COM01" target="_blank"
+        class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-bold text-sm transition">
+        Ver Tarjeta de Prueba ↗
+      </a>
+    </div>
+  </section>
+
+  <!-- Beneficios / Qué incluye -->
+  <section class="max-w-5xl mx-auto px-4 pb-14">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg font-bold">🎟</div>
+        <h3 class="mt-3 font-bold text-slate-900">Sellos, Puntos o Cashback</h3>
+        <p class="mt-1.5 text-sm text-slate-600">Escoge la mecánica ideal para tu negocio: cuadrícula de sellos personalizados, hitos de puntos con foto o porcentaje en saldo.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg font-bold">📷</div>
+        <h3 class="mt-3 font-bold text-slate-900">Escáner QR en Mostrador</h3>
+        <p class="mt-1.5 text-sm text-slate-600">Tus cajeros escanean el QR del cliente desde cualquier celular con PIN seguro, acreditan compras y validan premios o cumpleaños.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg font-bold">📊</div>
+        <h3 class="mt-3 font-bold text-slate-900">Panel Dueño & Mini-CRM</h3>
+        <p class="mt-1.5 text-sm text-slate-600">Edita tu marca cuando quieras y contacta por WhatsApp en 1 clic a cumpleañeros, clientes a punto de ganar o inactivos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Planes y Precios -->
+  <section id="planes" class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="text-center mb-8">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Elige el plan que mejor se adapte a tu negocio</h2>
+      <p class="text-sm text-slate-600 mt-1.5">Paga con tarjeta, transferencia bancaria o Deuna. Sin contratos forzosos.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+
+      <!-- PLAN 1: EMPRENDEDOR -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Plan Emprendedor</p>
+        <div class="mt-3 flex items-baseline gap-1">
+          <span class="text-4xl font-extrabold text-slate-900">$19</span>
+          <span class="text-sm text-slate-500 font-medium">/ mes</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Ideal para 1 local que quiere empezar a fidelizar hoy mismo.</p>
+
+        <ul class="mt-5 space-y-2.5 text-sm text-slate-700 flex-1">
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> 1 Comercio con diseño personalizado</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Modo Sellos, Puntos o Cashback</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Escáner QR para cajeros + PIN</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Panel Dueño + Mini-CRM WhatsApp</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Regalo de cumpleaños y racha</li>
+        </ul>
+
+        <button onclick="abrirModalPago('EMPRENDEDOR', 'Plan Emprendedor', '$19 / mes')"
+          class="mt-6 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          Contratar Plan Mensual
+        </button>
+      </div>
+
+      <!-- PLAN 2: ANUAL (DESTACADO) -->
+      <div class="bg-slate-900 text-white rounded-3xl p-6 border-2 border-indigo-500 shadow-xl flex flex-col relative">
+        <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-500 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+          Más Conveniente · 2 Meses Gratis
+        </span>
+        <p class="text-xs font-bold uppercase tracking-wider text-indigo-300 mt-1">Plan Anual Anticipado</p>
+        <div class="mt-3 flex items-baseline gap-1">
+          <span class="text-4xl font-extrabold">$190</span>
+          <span class="text-sm text-slate-300 font-medium">/ año</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-300">Pagas 10 meses y disfrutas 12 meses completos sin preocuparte de pagos mensuales.</p>
+
+        <ul class="mt-5 space-y-2.5 text-sm text-slate-100 flex-1">
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> Todo lo del Plan Emprendedor</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> Ahorras $38 al año (2 meses gratis)</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> Configuración inicial asistida incluida</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> Arte QR listo para imprimir en caja</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> Soporte prioritario por WhatsApp</li>
+        </ul>
+
+        <button onclick="abrirModalPago('ANUAL', 'Plan Anual Anticipado', '$190 / año')"
+          class="mt-6 w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm transition">
+          Elegir Plan Anual
+        </button>
+      </div>
+
+      <!-- PLAN 3: MULTISEDE -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Plan Crecimiento / Multisede</p>
+        <div class="mt-3 flex items-baseline gap-1">
+          <span class="text-4xl font-extrabold text-slate-900">$39</span>
+          <span class="text-sm text-slate-500 font-medium">/ mes</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Para marcas con varias sucursales o líneas de negocio.</p>
+
+        <ul class="mt-5 space-y-2.5 text-sm text-slate-700 flex-1">
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Hasta 3 locales / tarjetas independientes</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> 1 solo QR para todos tus locales</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Geolocalización y orden por cercanía</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Mini-CRM independiente por local</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> Acompañamiento en campañas</li>
+        </ul>
+
+        <button onclick="abrirModalPago('MULTISEDE', 'Plan Multisede', '$39 / mes')"
+          class="mt-6 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          Contratar Plan Multisede
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Cómo funciona en 3 pasos -->
+  <section class="bg-white border-t border-slate-200 py-12">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <h2 class="text-xl font-extrabold text-slate-900">¿Cómo activamos tu tarjeta?</h2>
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
+        <div>
+          <span class="text-xs font-extrabold text-indigo-600 uppercase">Paso 1</span>
+          <h4 class="font-bold text-slate-900 mt-1">Elige tu plan y paga</h4>
+          <p class="text-xs text-slate-600 mt-1">Selecciona tu plan arriba y realiza el pago con tarjeta, Deuna o transferencia.</p>
+        </div>
+        <div>
+          <span class="text-xs font-extrabold text-indigo-600 uppercase">Paso 2</span>
+          <h4 class="font-bold text-slate-900 mt-1">Envíanos tu logo y reglas</h4>
+          <p class="text-xs text-slate-600 mt-1">Por WhatsApp nos pasas tu logo, color y qué premio quieres regalar.</p>
+        </div>
+        <div>
+          <span class="text-xs font-extrabold text-indigo-600 uppercase">Paso 3</span>
+          <h4 class="font-bold text-slate-900 mt-1">Recibe tu Kit en 24h</h4>
+          <p class="text-xs text-slate-600 mt-1">Te entregamos tu link, QR para mostrador y accesos de Cajero y Dueño.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center text-xs text-slate-500">
+    © 2026 Club Aliado · Sistema de Fidelización Digital
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DE OPCIONES DE PAGO (3 FORMAS)                      -->
+  <!-- ========================================================= -->
+  <div id="modal-pago" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 relative">
+      <button onclick="cerrarModalPago()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Activación de servicio</p>
+        <h3 id="modal-plan-titulo" class="text-xl font-extrabold text-slate-900 mt-0.5">--</h3>
+        <p id="modal-plan-precio" class="text-sm font-bold text-emerald-700 mt-0.5">--</p>
+      </div>
+
+      <p class="text-xs text-slate-600">Escoge la forma de pago que prefieras:</p>
+
+      <!-- Opción 1: Link de pago con tarjeta -->
+      <a id="btn-link-tarjeta" href="#" target="_blank" rel="noopener noreferrer"
+        class="block w-full p-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white transition">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-bold text-sm">💳 Pagar con Tarjeta (PayPhone)</p>
+            <p class="text-[11px] text-indigo-100">Pago inmediato con Visa / Mastercard</p>
+          </div>
+          <span class="font-bold text-lg">↗</span>
+        </div>
+      </a>
+
+      <!-- Opción 2: Transferencia / Deuna -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <p class="font-bold text-sm text-slate-900">🏦 Transferencia Bancaria o Deuna</p>
+        <div id="datos-bancarios" class="text-xs text-slate-600 space-y-1 font-mono bg-white p-3 rounded-xl border border-slate-200"></div>
+        <button onclick="copiarDatosBancarios()" class="w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+          📋 Copiar datos de transferencia
+        </button>
+      </div>
+
+      <!-- Opción 3: Enviar comprobante / contratar por WhatsApp -->
+      <a id="btn-whatsapp-pago" href="#" target="_blank" rel="noopener noreferrer"
+        class="block w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold text-sm transition">
+        💬 Enviar Comprobante o Consultar por WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("nav-demo").href = CONFIG.demoUrl;
+    document.getElementById("hero-demo").href = CONFIG.demoUrl;
+
+    let planSeleccionado = { key: "", titulo: "", precio: "" };
+
+    function abrirModalPago(key, titulo, precio) {
+      planSeleccionado = { key, titulo, precio };
+      document.getElementById("modal-plan-titulo").textContent = titulo;
+      document.getElementById("modal-plan-precio").textContent = precio;
+
+      const linkTarjeta = CONFIG.linksPago[key] || "";
+      const btnTarjeta = document.getElementById("btn-link-tarjeta");
+      if (linkTarjeta) {
+        btnTarjeta.href = linkTarjeta;
+        btnTarjeta.classList.remove("hidden");
+      } else {
+        btnTarjeta.classList.add("hidden");
+      }
+
+      const b = CONFIG.banco;
+      document.getElementById("datos-bancarios").innerHTML = `
+        <div><strong>Banco:</strong> ${b.nombre}</div>
+        <div><strong>Cuenta:</strong> ${b.tipo} · ${b.numero}</div>
+        <div><strong>Titular:</strong> ${b.titular}</div>
+        <div><strong>RUC/CI:</strong> ${b.cedulaRuc}</div>
+        <div><strong>Deuna:</strong> ${b.deuna}</div>
+      `;
+
+      const msg = `¡Hola! Quiero contratar el ${titulo} (${precio}) para mi negocio. Te envío mis datos / comprobante para activar la tarjeta.`;
+      document.getElementById("btn-whatsapp-pago").href = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById("modal-pago").classList.remove("hidden");
+    }
+
+    function cerrarModalPago() {
+      document.getElementById("modal-pago").classList.add("hidden");
+    }
+
+    function copiarDatosBancarios() {
+      const b = CONFIG.banco;
+      const texto = `Banco: ${b.nombre}\nCuenta: ${b.tipo} ${b.numero}\nTitular: ${b.titular}\nRUC/CI: ${b.cedulaRuc}\nDeuna: ${b.deuna}`;
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Datos bancarios copiados. Envía el comprobante por WhatsApp para activar tu tarjeta.");
+      });
+    }
+  </script>
+</body>
+</html>
