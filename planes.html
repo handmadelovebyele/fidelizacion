@@ -15,27 +15,27 @@
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
 
-  <!-- ========================================================= -->
-  <!-- CONFIGURACIÓN RÁPIDA (EDITA TUS LINKS Y DATOS AQUÍ ABAJO) -->
-  <!-- ========================================================= -->
-  <script>
+<script>
     const CONFIG = {
-      marca: "Club Aliado",
-      whatsappNumero: "593999999999", // <-- CAMBIA POR TU WHATSAPP (ej. 593991234567)
-      demoUrl: "index.html?comercio=COM01",
+      marca: "Club Aliado",                  // <-- Nombre de tu plataforma
+      whatsappNumero: "593991234567",        // <-- TU WhatsApp con 593 (sin el 0 inicial ni el +)
+      demoUrl: "index.html?comercio=COM01",  // <-- Link de tu tarjeta demo
+
       banco: {
-        nombre: "Banco Pichincha / Guayaquil", // <-- TU BANCO
-        tipo: "Cuenta de Ahorros",
-        numero: "2200000000",                  // <-- TU NÚMERO DE CUENTA
-        titular: "Tu Nombre o Empresa",        // <-- TU NOMBRE
-        cedulaRuc: "0900000000001",            // <-- TU CÉDULA O RUC
-        deuna: "0999999999"                    // <-- TU NÚMERO DEUNA
+        nombre: "Banco Pichincha",           // <-- Nombre de tu banco
+        tipo: "Cuenta de Ahorros",           // <-- Ahorros o Corriente
+        numero: "2200000000",                // <-- Tu número de cuenta
+        titular: "Tu Nombre o Empresa",      // <-- Nombre del titular
+        cedulaRuc: "0900000000001",          // <-- Tu Cédula o RUC
+        deuna: "0991234567"                  // <-- Tu número de celular de Deuna
       },
-      // Links de pago (PayPhone, Kushki, Datafast, etc.). Si dejas "" se oculta el botón de tarjeta.
+
+      // Pega aquí tus links de PayPhone / Kushki / Datafast.
+      // Si aún no tienes alguno, déjalo vacío "" y el botón de tarjeta se oculta solo.
       linksPago: {
-        EMPRENDEDOR: "https://payp.page.link/TU-LINK-MENSUAL",
-        MULTISEDE:   "https://payp.page.link/TU-LINK-MULTISEDE",
-        ANUAL:       "https://payp.page.link/TU-LINK-ANUAL"
+        EMPRENDEDOR: "",                     // <-- Link de pago $19/mes (o déjalo "")
+        MULTISEDE:   "",                     // <-- Link de pago $39/mes (o déjalo "")
+        ANUAL:       ""                      // <-- Link de pago $190/año (o déjalo "")
       }
     };
   </script>
